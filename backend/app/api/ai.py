@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.ai.assistant import answer
+from app.ai.provider import generate_reply
 from app.ai.snapshot import build_snapshot
 from app.api.deps import get_current_user, owned_or_404
 from app.database.base import get_db
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/ai", tags=["ai"])
 @router.post("/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     snapshot = build_snapshot(db, user)
-    result = answer(payload.message, snapshot, user.language)
+    result = generate_reply(payload.message, snapshot, user.language)
 
     conversation = None
     if payload.conversation_id:

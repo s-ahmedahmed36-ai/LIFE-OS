@@ -11,9 +11,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import ai, analytics, auth, demo, finance, goals, habits, tasks, users
+from app.api import ai, analytics, auth, demo, events, finance, goals, habits, tasks, users
 from app.config import settings
-from app.database.base import Base, engine
+from app.database.base import engine
+from app.database.migrations import ensure_schema
 from app import models  # noqa: F401 - imported so the tables are registered
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -24,7 +25,8 @@ FRONTEND_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 async def lifespan(_app: FastAPI):
     if settings.environment == "production" and settings.jwt_secret == "dev-only-secret-change-me":
         raise RuntimeError("JWT_SECRET must be set in production")
-    Base.metadata.create_all(bind=engine)
+    # Alembic owns the schema; see app/database/migrations.py for why.
+    ensure_schema()
     yield
 
 
@@ -62,6 +64,7 @@ for router in (
     auth.router,
     users.router,
     tasks.router,
+    events.router,
     finance.router,
     habits.router,
     goals.router,

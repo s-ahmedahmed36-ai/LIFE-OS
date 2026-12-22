@@ -6,6 +6,28 @@ Arabic and English, right to left and left to right, light and dark, phone and d
 
 ---
 
+## Database and migrations
+
+The schema is owned by Alembic, not by `create_all`. Every table in the app comes
+from a migration in `backend/migrations/versions/`, and the API runs
+`alembic upgrade head` once when it boots (see `backend/app/database/migrations.py`).
+
+```bash
+cd backend
+python -m alembic revision --autogenerate -m "what changed"   # after a model change
+python -m alembic upgrade head                                # apply it
+python -m alembic downgrade -1                                # undo the last one
+```
+
+A database created before migrations existed already has the tables but no
+`alembic_version` row. On the first boot it is stamped at the first revision and
+then upgraded normally, so nothing is dropped and nothing is created twice.
+
+The tests build their schema from the migrations too, so a model change that was
+never turned into a migration fails `pytest` instead of production.
+
+---
+
 ## Run it on your own machine
 
 Windows, one command:

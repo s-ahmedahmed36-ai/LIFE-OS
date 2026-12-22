@@ -4,10 +4,10 @@ Keeping these separate from the models is what stops a client from writing
 fields it should not touch (a user id, a password hash, a created_at).
 """
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 Priority = Literal["low", "medium", "high"]
 TaskStatus = Literal["todo", "in_progress", "done"]
@@ -284,3 +284,46 @@ class ConversationOut(ORMModel):
     title: str
     created_at: datetime
     messages: list[ChatMessageOut] = []
+
+
+# ----------------------------------------------------------------- appointments
+class EventCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    starts_at: datetime
+    ends_at: datetime | None = None
+    all_day: bool = False
+    location: str | None = Field(default=None, max_length=200)
+    notes: str | None = None
+    task_id: uuid.UUID | None = None
+
+    @model_validator(mode="after")
+    def fill_and_check_end(self):
+        if self.ends_at is None:
+            # An untimed block still needs an end so the grid can draw it.
+            span = 24 * 60 if self.all_day else 60
+            self.ends_at = self.starts_at + timedelta(minutes=span)
+        if self.ends_at < self.starts_at:
+            raise ValueError("ends_at must be after starts_at")
+        return self
+
+
+class EventUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
+    all_day: bool | None = None
+    location: str | None = Field(default=None, max_length=200)
+    notes: str | None = None
+    task_id: uuid.UUID | None = None
+
+
+class EventOut(ORMModel):
+    id: uuid.UUID
+    title: str
+    starts_at: datetime
+    ends_at: datetime
+    all_day: bool
+    location: str | None
+    notes: str | None
+    task_id: uuid.UUID | None
+    created_at: datetime

@@ -148,3 +148,77 @@ def test_export_contains_own_data(auth_client):
     data = auth_client.get("/api/users/me/export").json()
     assert any(t["title"] == "Exported task" for t in data["tasks"])
     assert data["profile"]["email"] == "ahmed@example.com"
+
+
+def _register(client, email="ahmed@example.com"):
+    res = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Ahmed Gamaa",
+            "email": email,
+            "password": "testpass123",
+            "language": "en",
+            "timezone": "Africa/Cairo",
+            "currency": "EGP",
+        },
+    )
+    assert res.status_code == 201, res.text
+
+
+def test_events_crud_and_are_private(client):
+    """An appointment can be created, edited, listed and deleted - by its owner only."""
+    _register(client)
+    created = client.post(
+        "/api/events",
+        json={
+            "title": "Dentist",
+            "starts_at": "2026-12-23T09:00:00+02:00",
+            "ends_at": "2026-12-23T10:00:00+02:00",
+            "location": "Mohandessin",
+        },
+    )
+    assert created.status_code == 201, created.text
+    event = created.json()
+    assert event["title"] == "Dentist"
+    assert event["all_day"] is False
+
+    # the week window used by the calendar grid returns it
+    listed = client.get("/api/events?from=2026-12-22T00:00:00%2B02:00&to=2026-12-29T00:00:00%2B02:00")
+    assert listed.status_code == 200
+    assert [item["id"] for item in listed.json()] == [event["id"]]
+
+    # upcoming=N is what the dashboard asks for
+    upcoming = client.get("/api/events?upcoming=3")
+    assert upcoming.status_code == 200
+    assert len(upcoming.json()) == 1
+
+    edited = client.patch(f"/api/events/{event['id']}", json={"title": "Dentist (moved)"})
+    assert edited.status_code == 200
+    assert edited.json()["title"] == "Dentist (moved)"
+
+    # a second account sees nothing and cannot touch the row
+    client.post("/api/auth/logout")
+    _register(client, "other@example.com")
+    assert client.get("/api/events").json() == []
+    assert client.get("/api/events?upcoming=5").json() == []
+    assert client.delete(f"/api/events/{event['id']}").status_code == 404
+
+    client.post("/api/auth/logout")
+    client.post("/api/auth/login", json={"email": "ahmed@example.com", "password": "testpass123"})
+    assert client.delete(f"/api/events/{event['id']}").status_code == 204
+    assert client.get("/api/events").json() == []
+
+
+def test_event_end_defaults_and_validation(client):
+    """An end time is filled in when it is missing, and never before the start."""
+    _register(client)
+    created = client.post("/api/events", json={"title": "Call", "starts_at": "2026-12-24T15:00:00+02:00"})
+    assert created.status_code == 201, created.text
+    body = created.json()
+    assert body["ends_at"].startswith("2026-12-24T16:00")
+
+    bad = client.post(
+        "/api/events",
+        json={"title": "Backwards", "starts_at": "2026-12-24T15:00:00+02:00", "ends_at": "2026-12-24T14:00:00+02:00"},
+    )
+    assert bad.status_code == 422

@@ -196,3 +196,15 @@ export interface Conversation {
   created_at: string
   messages: { id: string; role: 'user' | 'assistant'; content: string; created_at: string }[]
 }
+
+export interface Event {
+  id: string
+  title: string
+  starts_at: string
+  ends_at: string
+  all_day: boolean
+  location: string | null
+  notes: string | null
+  task_id: string | null
+  created_at: string
+}

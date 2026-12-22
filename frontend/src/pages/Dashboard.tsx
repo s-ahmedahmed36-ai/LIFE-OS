@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { CHART, ChartTooltip, moneyTick, tickStyle } from '../components/charts'
-import { ArrowRight, Check, Plus, Sparkles, Target, Wallet } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, Clock, MapPin, Plus, Sparkles, Target, Wallet } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { api } from '../lib/api'
-import type { Snapshot, Task } from '../lib/types'
+import type { Event, Snapshot, Task } from '../lib/types'
 import { dueLabel, longDate, money, monthLabel, pct, timeLabel } from '../lib/format'
 import { Card, EmptyState, ProgressBar, Ring, SectionTitle, Skeleton, Spinner } from '../components/ui'
 
@@ -22,6 +22,7 @@ export default function Dashboard() {
   const { user, lang, showToast } = useApp()
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [tasks, setTasks] = useState<Task[]>([])
+  const [events, setEvents] = useState<Event[]>([])
   const [brief, setBrief] = useState('')
   const [loading, setLoading] = useState(true)
   const [quick, setQuick] = useState('')
@@ -37,6 +38,10 @@ export default function Dashboard() {
     setTasks(taskList)
     setBrief(briefRes.reply)
     setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    void api.get<Event[]>('/api/events?upcoming=4').then(setEvents).catch(() => undefined)
   }, [])
 
   useEffect(() => {
@@ -329,6 +334,49 @@ export default function Dashboard() {
             >
               {t('nav.assistant')} <ArrowRight size={13} className="rtl:rotate-180" />
             </Link>
+          </Card>
+
+          <Card>
+            <SectionTitle
+              title={t('dash.upcoming')}
+              subtitle={t('dash.upcomingSub')}
+              action={
+                <Link to="/app/planner" className="text-xs font-semibold text-green-600 hover:underline dark:text-green-400">
+                  {t('common.viewAll')}
+                </Link>
+              }
+            />
+            {events.length === 0 ? (
+              <EmptyState title={t('dash.upcomingEmpty')} />
+            ) : (
+              <ul className="space-y-2.5">
+                {events.map((event) => {
+                  return (
+                    <li key={event.id} className="flex items-start gap-2.5">
+                      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-300">
+                        <CalendarDays size={14} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-navy-900 dark:text-white">{event.title}</p>
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-navy-400">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock size={10} />
+                            {event.all_day
+                              ? t('cal.allDay')
+                              : `${dueLabel(event.starts_at, lang).text} · ${timeLabel(event.starts_at, lang)}`}
+                          </span>
+                          {event.location && (
+                            <span className="inline-flex items-center gap-1 truncate">
+                              <MapPin size={10} /> {event.location}
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
           </Card>
 
           <Card>

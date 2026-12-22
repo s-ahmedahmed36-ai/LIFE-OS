@@ -18,6 +18,7 @@ from app.database.base import get_db
 from app.services.security import hash_password
 from app.models import (
     AIConversation,
+    Event,
     Budget,
     Goal,
     GoalMilestone,
@@ -75,6 +76,13 @@ CONTENT = {
             ("No phone after midnight", "daily", 7, "amber", 0.55),
             ("Deep work 2 hours", "weekly", 5, "violet", 0.65),
         ],
+        "events": [
+            ("Study group - databases", 1, 18, 90, "Library, 3rd floor"),
+            ("Dentist", 2, 11, 45, "Dr. Nadia, Mohandessin"),
+            ("Call with the scholarship office", 4, 15, 30, None),
+            ("Football with the lads", 6, 20, 120, "Nasr Club pitch"),
+            ("Interview practice", 0, 21, 60, None),
+        ],
         "rent": "Rent",
         "income": "Monthly income",
     },
@@ -106,6 +114,13 @@ CONTENT = {
             ("أمشي ٣٠ دقيقة", "daily", 7, "blue", 0.9),
             ("مفيش موبايل بعد نص الليل", "daily", 7, "amber", 0.55),
             ("شغل مركّز ساعتين", "weekly", 5, "violet", 0.65),
+        ],
+        "events": [
+            ("جروب المذاكرة - قواعد البيانات", 1, 18, 90, "المكتبة، الدور التالت"),
+            ("دكتور الأسنان", 2, 11, 45, "د. نادية، المهندسين"),
+            ("مكالمة مكتب المنح", 4, 15, 30, None),
+            ("كورة مع الشباب", 6, 20, 120, "ملعب نادي النصر"),
+            ("تمرين انترفيو", 0, 21, 60, None),
         ],
         "rent": "الإيجار",
         "income": "الدخل الشهري",
@@ -257,6 +272,19 @@ def seed(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
             if rng.random() < probability:
                 db.add(HabitLog(habit_id=habit.id, log_date=day, completed=True))
 
+    # --- appointments for the coming week, plus one tonight
+    for title, offset, hour, minutes, place in copy["events"]:
+        start = datetime.combine(today + timedelta(days=offset), time(hour=hour), tzinfo=timezone.utc)
+        db.add(
+            Event(
+                user_id=user.id,
+                title=title,
+                starts_at=start,
+                ends_at=start + timedelta(minutes=minutes),
+                location=place,
+            )
+        )
+
     db.commit()
     return {"seeded": True, "tasks": len(tasks), "months_of_transactions": 6, "habits": len(habit_specs)}
 
@@ -264,7 +292,7 @@ def seed(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
 @router.delete("/data", status_code=status.HTTP_204_NO_CONTENT)
 def clear_my_data(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Remove this user's data but keep the account."""
-    for model in (Task, Transaction, Budget, Habit, Goal, AIConversation):
+    for model in (Event, Task, Transaction, Budget, Habit, Goal, AIConversation):
         db.execute(delete(model).where(model.user_id == user.id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
