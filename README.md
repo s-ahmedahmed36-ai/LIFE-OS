@@ -6,6 +6,10 @@ Arabic and English, right to left and left to right, light and dark, phone and d
 
 ---
 
+### Removing an account
+
+A signed-in user can close their own account and delete its data, with their password, at `DELETE /api/auth/me`. For cleaning up a test or demo account without a SQL console there is `DELETE /api/admin/users?email=...`, which needs `ADMIN_TOKEN` set in the environment and sent as the `X-Admin-Token` header. With no token set, the admin routes answer 403.
+
 ## Database and migrations
 
 The schema is owned by Alembic, not by `create_all`. Every table in the app comes

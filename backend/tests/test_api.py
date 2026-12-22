@@ -230,3 +230,47 @@ def test_daily_brief_is_grounded_and_private(auth_client):
     brief = auth_client.get("/api/ai/daily-brief")
     assert brief.status_code == 200, brief.text
     assert brief.json()["reply"].strip()
+
+
+def test_closing_your_own_account_removes_its_data(client):
+    client.post("/api/auth/register", json={"full_name": "Gone", "email": "gone@example.com", "password": "passw0rd1"})
+    client.post("/api/tasks", json={"title": "Should disappear"})
+
+    assert client.request("DELETE", "/api/auth/me", json={"password": "wrong"}).status_code == 403
+    assert client.request("DELETE", "/api/auth/me", json={"password": "passw0rd1"}).status_code == 204
+    assert client.get("/api/auth/me").status_code == 401
+
+    # The address is free again and the new account starts with nothing.
+    again = client.post("/api/auth/register", json={"full_name": "New", "email": "gone@example.com", "password": "passw0rd1"})
+    assert again.status_code == 201
+    assert client.get("/api/tasks").json() == []
+
+
+def test_admin_delete_is_off_until_a_token_is_set(client, monkeypatch):
+    from app.config import settings
+
+    client.post("/api/auth/register", json={"full_name": "Cleanup", "email": "clean@example.com", "password": "passw0rd1"})
+    client.post("/api/tasks", json={"title": "Cleanup me"})
+
+    # No token configured: the route refuses to exist for anyone.
+    assert client.delete("/api/admin/users", params={"email": "clean@example.com"}).status_code == 403
+
+    monkeypatch.setattr(settings, "admin_token", "test-admin-token")
+    assert (
+        client.delete("/api/admin/users", params={"email": "clean@example.com"}, headers={"X-Admin-Token": "wrong"}).status_code
+        == 401
+    )
+    assert client.get("/api/admin/users", headers={"X-Admin-Token": "test-admin-token"}).json() == [
+        {
+            "id": client.get("/api/auth/me").json()["id"],
+            "email": "clean@example.com",
+            "full_name": "Cleanup",
+            "created_at": client.get("/api/auth/me").json()["created_at"],
+        }
+    ]
+
+    removed = client.delete("/api/admin/users", params={"email": "clean@example.com"}, headers={"X-Admin-Token": "test-admin-token"})
+    assert removed.status_code == 200
+    assert removed.json()["removed"]["tasks"] == 1
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.delete("/api/admin/users", params={"email": "clean@example.com"}, headers={"X-Admin-Token": "test-admin-token"}).status_code == 404

@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cookie_samesite: str = "lax"
 
+    # Operations only: lets the owner delete a test or demo account on a live
+    # database without a SQL console. Empty means the /api/admin routes answer
+    # 403 and nothing can be removed that way.
+    admin_token: str = ""
+
     # Origins allowed to call the API with credentials (the Vite dev server).
     # In production the frontend is served by this same app, so CORS is unused.
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"

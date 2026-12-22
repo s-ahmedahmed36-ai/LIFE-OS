@@ -7,7 +7,7 @@ from app.api.deps import get_current_user
 from app.config import settings
 from app.database.base import get_db
 from app.models import User
-from app.schemas import LoginRequest, RegisterRequest, UserOut
+from app.schemas import DeleteAccountRequest, LoginRequest, RegisterRequest, UserOut
 from app.services.security import create_access_token, hash_password, login_limiter, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -73,3 +73,19 @@ def logout():
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
     return user
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(
+    payload: DeleteAccountRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Close the account and delete everything it owns."""
+    if not verify_password(payload.password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Wrong password")
+    db.delete(user)
+    db.commit()
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.delete_cookie(settings.cookie_name, path="/", samesite=settings.cookie_samesite)
+    return response

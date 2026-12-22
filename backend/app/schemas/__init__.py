@@ -327,3 +327,10 @@ class EventOut(ORMModel):
     notes: str | None
     task_id: uuid.UUID | None
     created_at: datetime
+
+
+class DeleteAccountRequest(BaseModel):
+    """Closing your own account asks for the password, so a borrowed session
+    cannot wipe someone's data."""
+
+    password: str = Field(min_length=1, max_length=200)

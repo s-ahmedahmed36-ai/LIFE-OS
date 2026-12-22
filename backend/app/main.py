@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import ai, analytics, auth, demo, events, finance, goals, habits, tasks, users
+from app.api import admin, ai, analytics, auth, demo, events, finance, goals, habits, tasks, users
 from app.config import settings
 from app.database.base import engine
 from app.database.migrations import ensure_schema
@@ -71,6 +71,7 @@ for router in (
     analytics.router,
     ai.router,
     demo.router,
+    admin.router,
 ):
     app.include_router(router)
 
