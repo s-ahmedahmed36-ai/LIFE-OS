@@ -117,7 +117,6 @@ export default function AppShell() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-navy-900 dark:text-white">{user?.full_name}</p>
-              <p className="truncate text-xs text-navy-400">{user?.email}</p>
             </div>
           </div>
           <button
