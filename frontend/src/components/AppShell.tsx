@@ -33,6 +33,8 @@ const NAV = [
   { to: '/app/settings', key: 'nav.settings', icon: Settings },
 ]
 
+const MOBILE_NAV = NAV.slice(0, 4)
+
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
@@ -190,10 +192,37 @@ export default function AppShell() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-6 lg:py-8">
+        <main className="mx-auto w-full max-w-[1120px] px-4 pb-24 pt-6 sm:px-6 lg:pb-8 lg:pt-8">
           <Outlet />
         </main>
       </div>
+
+      {/* Phone navigation: four screens you actually use on a phone, plus the drawer. */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-navy-900/[0.07] bg-white/95 backdrop-blur-md lg:hidden dark:border-white/[0.08] dark:bg-navy-950/95">
+        {MOBILE_NAV.map(({ to, key, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              `flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition-colors ${
+                isActive ? 'text-navy-900 dark:text-white' : 'text-navy-400 dark:text-navy-500'
+              }`
+            }
+          >
+            <Icon size={18} strokeWidth={1.75} />
+            <span>{t(key)}</span>
+          </NavLink>
+        ))}
+        <button
+          onClick={() => setOpen(true)}
+          className="flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium text-navy-400 dark:text-navy-500"
+        >
+          <Menu size={18} strokeWidth={1.75} />
+          <span>{t('nav.more')}</span>
+        </button>
+      </nav>
+
       <CommandPalette />
       <Toast />
     </div>
