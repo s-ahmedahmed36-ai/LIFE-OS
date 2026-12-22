@@ -241,3 +241,14 @@
     animation: none;
   }
 }
+
+/* Native controls (scrollbars, form widgets, autofill) follow the theme */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(20, 44, 69, 0.18); border-radius: 9999px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(20, 44, 69, 0.3); background-clip: content-box; }
+html.dark ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); background-clip: content-box; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); background-clip: content-box; }

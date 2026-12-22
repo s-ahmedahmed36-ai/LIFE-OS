@@ -104,6 +104,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (user) {
         const updated = await api.patch<User>('/api/users/me', { language: next })
         setUser(updated)
+        // A demo account carries sample text in the language it was created in,
+        // so flipping the language re-seeds it. Otherwise the Arabic view would
+        // show English task and habit names.
+        if (updated.email.endsWith('@lifeos.demo')) {
+          await api.del('/api/demo/data').catch(() => undefined)
+          await api.post('/api/demo/seed').catch(() => undefined)
+          window.location.reload()
+        }
       }
     },
     [user],
