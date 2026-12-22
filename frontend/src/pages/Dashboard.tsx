@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { CHART, ChartTooltip, moneyTick, tickStyle } from '../components/charts'
-import { ArrowRight, Check, CircleAlert, Clock, Flame, Plus, Sparkles, Target, Wallet } from 'lucide-react'
+import { ArrowRight, Check, Plus, Sparkles, Target, Wallet } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { api } from '../lib/api'
 import type { Snapshot, Task } from '../lib/types'
 import { dueLabel, longDate, money, monthLabel, pct, timeLabel } from '../lib/format'
-import { Card, EmptyState, ProgressBar, Ring, SectionTitle, Skeleton, Spinner, Stat, StatSkeleton } from '../components/ui'
+import { Card, EmptyState, ProgressBar, Ring, SectionTitle, Skeleton, Spinner } from '../components/ui'
 
 function greetingKey(hour: number) {
   if (hour < 12) return 'dash.greetingMorning'
@@ -88,10 +88,20 @@ export default function Dashboard() {
           <Skeleton className="h-3 w-40" />
           <Skeleton className="mt-3 h-8 w-64" />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <StatSkeleton key={i} />
-          ))}
+        <div className="grid gap-3 lg:grid-cols-[1.25fr_1fr]">
+          <div className="card p-5">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="mt-4 h-10 w-48" />
+            <Skeleton className="mt-3 h-3 w-32" />
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="card p-3.5">
+                <Skeleton className="h-2.5 w-16" />
+                <Skeleton className="mt-3 h-6 w-10" />
+              </div>
+            ))}
+          </div>
         </div>
         <div className="grid gap-3 lg:grid-cols-3">
           <div className="card p-6 lg:col-span-2">
@@ -162,37 +172,51 @@ export default function Dashboard() {
         </Card>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat
-          label={t('dash.kpi.tasksToday')}
-          value={String(snapshot.tasks.due_today)}
-          hint={`${snapshot.tasks.open} ${lang === 'ar' ? 'مهمة مفتوحة' : 'open tasks'}`}
-          icon={<Clock size={16} />}
-        />
-        <Stat
-          label={t('dash.kpi.overdue')}
-          value={String(snapshot.tasks.overdue)}
-          hint={snapshot.tasks.overdue ? t('dash.overdue') : t('finance.onTrack')}
-          tone={snapshot.tasks.overdue ? 'rose' : 'green'}
-          icon={<CircleAlert size={16} />}
-        />
-        <Stat
-          label={t('dash.kpi.spent')}
-          value={money(snapshot.finance.month_expense, currency, lang, true)}
-          hint={`${t('finance.net')}: ${money(snapshot.finance.month_net, currency, lang, true)}`}
-          icon={<Wallet size={16} />}
-        />
-        <Stat
-          label={t('dash.kpi.habits')}
-          value={`${snapshot.habits.done_today}/${snapshot.habits.total_today}`}
-          hint={
-            snapshot.habits.average_rate !== null
-              ? `${pct(snapshot.habits.average_rate)} ${t('habits.rate')}`
-              : t('dash.emptyHabits')
-          }
-          tone="green"
-          icon={<Flame size={16} />}
-        />
+      {/* One number leads the screen; the rest is a quiet rail beside it. */}
+      <div className="grid gap-3 lg:grid-cols-[1.25fr_1fr]">
+        <Card className="flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <p className="label">{t('dash.kpi.spent')}</p>
+            <Wallet size={15} className="text-navy-300" />
+          </div>
+          <p className="num mt-3 text-[2.6rem] leading-none font-semibold tracking-[-0.03em] text-navy-900 dark:text-white">
+            {money(snapshot.finance.month_expense, currency, lang)}
+          </p>
+          <p className="mt-2.5 text-[13px] text-navy-400">
+            {t('finance.net')}: {money(snapshot.finance.month_net, currency, lang)}
+          </p>
+        </Card>
+
+        <div className="grid grid-cols-3 gap-3">
+          {[
+            {
+              label: t('dash.kpi.tasksToday'),
+              value: String(snapshot.tasks.due_today),
+              hint: `${snapshot.tasks.open} ${lang === 'ar' ? 'مفتوحة' : 'open'}`,
+              tone: '',
+            },
+            {
+              label: t('dash.kpi.overdue'),
+              value: String(snapshot.tasks.overdue),
+              hint: snapshot.tasks.overdue ? t('dash.overdue') : t('finance.onTrack'),
+              tone: snapshot.tasks.overdue ? 'text-rose-600 dark:text-rose-400' : 'text-green-600 dark:text-green-400',
+            },
+            {
+              label: t('dash.kpi.habits'),
+              value: `${snapshot.habits.done_today}/${snapshot.habits.total_today}`,
+              hint: snapshot.habits.average_rate !== null ? pct(snapshot.habits.average_rate) : t('dash.emptyHabits'),
+              tone: 'text-green-600 dark:text-green-400',
+            },
+          ].map((item) => (
+            <Card key={item.label} className="flex flex-col justify-between px-3.5 py-3.5">
+              <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-navy-400">{item.label}</p>
+              <p className={`num mt-2 text-[1.5rem] leading-none font-semibold tracking-[-0.02em] text-navy-900 dark:text-white ${item.tone}`}>
+                {item.value}
+              </p>
+              <p className="mt-1.5 truncate text-[11px] text-navy-400">{item.hint}</p>
+            </Card>
+          ))}
+        </div>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-3">
