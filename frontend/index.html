@@ -10,12 +10,24 @@
       content="LIFE OS - your life, organized. Tasks, expenses, habits, goals, analytics and an assistant that reads your real data."
     />
     <title>LIFE OS - Your Life, Organized.</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+
+    <!-- Fonts are self-hosted: no third-party request, and they load with the page. -->
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Link preview, so a shared link shows the product instead of nothing. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LIFE OS" />
+    <meta property="og:title" content="LIFE OS - Your Life, Organized." />
+    <meta property="og:description" content="Tasks, money, habits and goals in one place, with an assistant that reads your real numbers. English and Arabic, light and dark." />
+    <meta property="og:image" content="https://life-os-omega-topaz.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://life-os-omega-topaz.vercel.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LIFE OS - Your Life, Organized." />
+    <meta name="twitter:description" content="Tasks, money, habits and goals in one place, with an assistant that reads your real numbers." />
+    <meta name="twitter:image" content="https://life-os-omega-topaz.vercel.app/og.png" />
   </head>
   <body>
     <div id="root"></div>
