@@ -123,7 +123,7 @@ def demo_session(response: Response, lang: str = "en", db: Session = Depends(get
     rows, and it is labelled as demo data in the interface.
     """
     user = User(
-        full_name="Demo Visitor",
+        full_name="زائر تجريبي" if lang == "ar" else "Demo Visitor",
         email=f"demo.{secrets.token_hex(6)}@lifeos.demo",
         password_hash=hash_password(secrets.token_urlsafe(24)),
         language="ar" if lang == "ar" else "en",
