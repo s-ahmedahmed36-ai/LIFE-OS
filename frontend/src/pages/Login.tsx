@@ -16,7 +16,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
         <Link to="/" className="relative flex items-center gap-2.5">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-sm font-black text-navy-900">L</span>
           <span className="text-[15px] font-extrabold tracking-tight">
-            LIFE<span className="text-green-400">OS</span>
+            LIFE <span className="text-green-400">OS</span>
           </span>
         </Link>
         <div className="relative">
@@ -45,7 +45,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
                 L
               </span>
               <span className="text-[15px] font-extrabold tracking-tight text-navy-900 dark:text-white">
-                LIFE<span className="text-green-500">OS</span>
+                LIFE <span className="text-green-500">OS</span>
               </span>
             </Link>
           </div>

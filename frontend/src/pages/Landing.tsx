@@ -37,7 +37,7 @@ export default function Landing() {
             L
           </span>
           <span className="text-[15px] font-extrabold tracking-tight text-navy-900 dark:text-white">
-            LIFE<span className="text-green-500">OS</span>
+            LIFE <span className="text-green-500">OS</span>
           </span>
         </div>
         <div className="flex items-center gap-2">

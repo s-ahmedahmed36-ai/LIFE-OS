@@ -43,7 +43,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
       </span>
       {!compact && (
         <span className="text-[14px] font-semibold tracking-[-0.01em] text-navy-900 dark:text-white">
-          LIFE OS
+          LIFE <span className="text-green-500 dark:text-green-400">OS</span>
         </span>
       )}
     </div>
