@@ -198,7 +198,7 @@ export default function Dashboard() {
             {
               label: t('dash.kpi.overdue'),
               value: String(snapshot.tasks.overdue),
-              hint: snapshot.tasks.overdue ? t('dash.overdue') : t('finance.onTrack'),
+              hint: snapshot.tasks.overdue ? t('dash.overdueHint') : t('finance.onTrack'),
               tone: snapshot.tasks.overdue ? 'text-rose-600 dark:text-rose-400' : 'text-green-600 dark:text-green-400',
             },
             {
