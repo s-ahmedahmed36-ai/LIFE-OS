@@ -84,10 +84,8 @@ export default function Landing() {
               >
                 {demoBusy ? '…' : t('landing.demo')}
               </button>
-              <Link to="/login" className="px-2 py-3 text-[15px] font-medium text-navy-500 underline-offset-4 hover:underline dark:text-navy-300">
-                {t('landing.secondary')}
-              </Link>
             </div>
+            <p className="mt-3 text-xs text-navy-400 dark:text-navy-500">{t('landing.demoNote')}</p>
           </div>
 
           {/* A small, honest preview of the real interface */}
