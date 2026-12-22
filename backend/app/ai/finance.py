@@ -10,8 +10,26 @@ from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 
-import numpy as np
-from sklearn.linear_model import LinearRegression
+import math
+
+
+def _fit_line(xs: list[float], ys: list[float]) -> tuple[float, float]:
+    """Least-squares straight line through the points: returns (slope, intercept).
+
+    Plain arithmetic instead of a machine-learning library: one feature, so the
+    closed-form solution is exact and the app stays light enough for a serverless
+    function.
+    """
+    n = len(xs)
+    if n == 0:
+        return 0.0, 0.0
+    mean_x = sum(xs) / n
+    mean_y = sum(ys) / n
+    denom = sum((x - mean_x) ** 2 for x in xs)
+    if denom == 0:
+        return 0.0, mean_y
+    slope = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys)) / denom
+    return slope, mean_y - slope * mean_x
 
 
 def _d(value) -> float:
@@ -159,19 +177,19 @@ def forecast_next_month(series: list[dict]) -> dict:
             "reason": "Not enough months of spending yet. Log at least four months to forecast.",
         }
 
-    xs = np.array([p[0] for p in points], dtype=float).reshape(-1, 1)
-    ys = np.array([p[1] for p in points], dtype=float)
+    xs = [float(p[0]) for p in points]
+    ys = [float(p[1]) for p in points]
 
     # Backtest: train on everything but the last month, predict that month.
-    model = LinearRegression().fit(xs[:-1], ys[:-1])
-    pred_last = float(model.predict(xs[-1:])[0])
-    baseline_last = float(np.mean(ys[-3:-1]))
+    slope_b, intercept_b = _fit_line(xs[:-1], ys[:-1])
+    pred_last = slope_b * xs[-1] + intercept_b
+    baseline_last = sum(ys[-3:-1]) / len(ys[-3:-1])
     model_error = abs(pred_last - ys[-1])
     baseline_error = abs(baseline_last - ys[-1])
 
     # Final model uses every month.
-    final = LinearRegression().fit(xs, ys)
-    next_month = float(final.predict(np.array([[len(series)]], dtype=float))[0])
+    slope, intercept = _fit_line(xs, ys)
+    next_month = slope * float(len(series)) + intercept
     next_month = max(next_month, 0.0)
 
     model_better = bool(model_error <= baseline_error)
@@ -180,7 +198,7 @@ def forecast_next_month(series: list[dict]) -> dict:
     # the user has ever spent. If the prediction leaves the observed range by
     # more than 50%, it is not a forecast, it is extrapolation noise, so we fall
     # back to the average and say so.
-    plausible = bool(0.5 * float(np.min(ys)) <= next_month <= 1.5 * float(np.max(ys)))
+    plausible = bool(0.5 * min(ys) <= next_month <= 1.5 * max(ys))
     use_model = model_better and plausible
     predicted = next_month if use_model else baseline_last
 
@@ -190,8 +208,8 @@ def forecast_next_month(series: list[dict]) -> dict:
         "model": "linear_regression" if use_model else "three_month_average",
         "model_mae": round(float(model_error), 2),
         "baseline_mae": round(float(baseline_error), 2),
-        "slope_per_month": round(float(final.coef_[0]), 2),
-        "trend": "up" if final.coef_[0] > 0 else "down" if final.coef_[0] < 0 else "flat",
+        "slope_per_month": round(slope, 2),
+        "trend": "up" if slope > 0 else "down" if slope < 0 else "flat",
         "fell_back": not use_model and model_better,
         "trained_on_months": len(points),
     }
@@ -214,8 +232,8 @@ def spending_anomalies(transactions, end: date, months: int = 6) -> list[dict]:
         history = [v for k, v in by_month.items() if k != current]
         if len(history) < 2:
             continue
-        mean = float(np.mean(history))
-        std = float(np.std(history))
+        mean = sum(history) / len(history)
+        std = math.sqrt(sum((v - mean) ** 2 for v in history) / len(history))
         if std == 0:
             continue
         value = by_month.get(current, 0.0)
