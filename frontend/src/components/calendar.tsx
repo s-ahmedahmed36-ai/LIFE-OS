@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
 import type { Lang } from '../lib/types'
 
@@ -83,6 +83,17 @@ export default function CalendarGrid({ anchor, mode, events, lang, onPickSlot, o
     return Array.from({ length: 7 }, (_, i) => addDays(start, i))
   }, [anchor, mode])
 
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+
+  // Open the calendar at the current hour instead of at six in the morning.
+  useEffect(() => {
+    const node = scrollRef.current
+    if (!node) return
+    const now = new Date()
+    const offset = (now.getHours() - 1 - START_HOUR) * ROW
+    node.scrollTop = Math.max(0, offset)
+  }, [anchor, mode])
+
   const today = dayKey(new Date())
   const weekdayFormat = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short' })
   const monthFormat = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { month: 'short' })
@@ -134,6 +145,7 @@ export default function CalendarGrid({ anchor, mode, events, lang, onPickSlot, o
           })}
         </div>
 
+        <div ref={scrollRef} className="max-h-[68vh] overflow-y-auto">
         <div className="grid" style={{ gridTemplateColumns: gridTemplate }}>
           <div className="relative" style={{ height: HOURS.length * ROW }}>
             {HOURS.map((hour) => (
@@ -237,6 +249,7 @@ export default function CalendarGrid({ anchor, mode, events, lang, onPickSlot, o
               </div>
             )
           })}
+        </div>
         </div>
       </div>
     </div>
