@@ -84,7 +84,7 @@ export default function Landing() {
               >
                 {demoBusy ? '…' : t('landing.demo')}
               </button>
-              <Link to="/login" className="btn-ghost px-5 py-3 text-[15px]">
+              <Link to="/login" className="px-2 py-3 text-[15px] font-medium text-navy-500 underline-offset-4 hover:underline dark:text-navy-300">
                 {t('landing.secondary')}
               </Link>
             </div>
@@ -93,24 +93,24 @@ export default function Landing() {
           {/* A small, honest preview of the real interface */}
           <div className="animate-rise rounded-[1.75rem] border border-navy-100 bg-white p-4 shadow-[var(--shadow-pop)] dark:border-white/10 dark:bg-navy-900">
             <div className="rounded-2xl bg-navy-900 p-5 text-white">
-              <p className="text-xs font-semibold tracking-wide text-navy-300 uppercase">Today</p>
-              <p className="mt-1 text-2xl font-extrabold">3 tasks · 1 overdue</p>
+              <p className="text-xs font-semibold tracking-wide text-navy-300 uppercase">{t('preview.today')}</p>
+              <p className="mt-1 text-2xl font-extrabold">{t('preview.todayValue')}</p>
               <div className="mt-4 flex gap-2">
-                <span className="chip bg-white/10">8 · due today</span>
-                <span className="chip bg-green-500/20 text-green-200">72% habits</span>
+                <span className="chip bg-white/10">{t('preview.dueToday')}</span>
+                <span className="chip bg-green-500/20 text-green-200">{t('preview.habits')}</span>
               </div>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <div className="rounded-2xl border border-navy-100 p-4 dark:border-white/10">
-                <p className="text-[11px] font-semibold tracking-wide text-navy-400 uppercase">Spent</p>
+                <p className="text-[11px] font-semibold tracking-wide text-navy-400 uppercase">{t('preview.spent')}</p>
                 <p className="mt-1 text-xl font-extrabold text-navy-900 dark:text-white">4,250 EGP</p>
                 <div className="mt-3 h-1.5 w-full rounded-full bg-navy-100 dark:bg-white/10">
                   <div className="h-full w-[68%] rounded-full bg-green-500" />
                 </div>
               </div>
               <div className="rounded-2xl border border-navy-100 p-4 dark:border-white/10">
-                <p className="text-[11px] font-semibold tracking-wide text-navy-400 uppercase">Goals</p>
-                <p className="mt-1 text-xl font-extrabold text-navy-900 dark:text-white">2 active</p>
+                <p className="text-[11px] font-semibold tracking-wide text-navy-400 uppercase">{t('preview.goals')}</p>
+                <p className="mt-1 text-xl font-extrabold text-navy-900 dark:text-white">{t('preview.goalsValue')}</p>
                 <div className="mt-3 flex gap-1">
                   {[70, 40].map((v, i) => (
                     <div key={i} className="h-1.5 flex-1 rounded-full bg-navy-100 dark:bg-white/10">
@@ -121,10 +121,9 @@ export default function Landing() {
               </div>
             </div>
             <div className="mt-3 rounded-2xl border border-navy-100 p-4 dark:border-white/10">
-              <p className="text-[11px] font-semibold tracking-wide text-navy-400 uppercase">Assistant</p>
+              <p className="text-[11px] font-semibold tracking-wide text-navy-400 uppercase">{t('preview.assistant')}</p>
               <p className="mt-1 text-sm leading-relaxed text-navy-700 dark:text-navy-200">
-                You spent 4,250 EGP this month, 74% of it on food and transport. Food is on pace to pass its 3,000 limit
-                by the 24th.
+                {t('preview.assistantText')}
               </p>
             </div>
           </div>
