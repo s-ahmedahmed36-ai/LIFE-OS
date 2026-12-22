@@ -53,7 +53,7 @@ export default function Analytics() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <SectionTitle title={t('finance.trend')} subtitle={t('analytics.month')} />
+          <SectionTitle title={t('finance.trend')} subtitle={`${t('analytics.month')} · ${currency}`} />
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={series}>
@@ -67,15 +67,15 @@ export default function Analytics() {
                     <stop offset="100%" stopColor="#2B9B83" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e6edf4" vertical={false} />
+                <CartesianGrid strokeDasharray="2 6" stroke="currentColor" className="text-navy-900/[0.08] dark:text-white/[0.08]" vertical={false} />
                 <XAxis dataKey="label" tickLine={false} axisLine={false} tick={tickStyle} dy={6} />
                 <YAxis tickLine={false} axisLine={false} width={52} tick={tickStyle} tickFormatter={moneyTick(currency, lang)} />
                 <Tooltip
                   cursor={{ stroke: CHART.green, strokeWidth: 1, strokeDasharray: '3 3' }}
                   content={<ChartTooltip currency={currency} lang={lang} />}
                 />
-                <Area animationDuration={CHART.animation} type="monotone" dataKey="income" stroke="#142C45" strokeWidth={2} fill="url(#inc)" />
-                <Area animationDuration={CHART.animation} type="monotone" dataKey="expense" stroke="#2B9B83" strokeWidth={2.5} fill="url(#exp)" />
+                <Area animationDuration={CHART.animation} type="monotone" dataKey="income" stroke={CHART.navy} strokeWidth={1.75} strokeDasharray="5 4" fill="none" />
+                <Area animationDuration={CHART.animation} type="monotone" dataKey="expense" stroke={CHART.green} strokeWidth={2.5} fill="url(#exp)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

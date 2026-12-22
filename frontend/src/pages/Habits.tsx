@@ -25,7 +25,7 @@ export default function Habits() {
   const [form, setForm] = useState({ name: '', frequency: 'daily' as 'daily' | 'weekly', target_per_week: 7, color: 'green' })
 
   const load = useCallback(async () => {
-    setHabits(await api.get<Habit[]>('/api/habits?days=60'))
+    setHabits(await api.get<Habit[]>('/api/habits?days=120'))
     setLoading(false)
   }, [])
 
@@ -36,7 +36,7 @@ export default function Habits() {
   const days = useMemo(() => {
     const list: string[] = []
     const today = new Date()
-    for (let i = 29; i >= 0; i -= 1) {
+    for (let i = 83; i >= 0; i -= 1) {
       const date = new Date(today)
       date.setDate(today.getDate() - i)
       list.push(toISODate(date))
@@ -139,7 +139,7 @@ export default function Habits() {
           {habits.map((habit) => {
             const logged = new Set(habit.logs.filter((log) => log.completed).map((log) => log.log_date))
             const doneToday = logged.has(today)
-            const last30 = days.filter((day) => logged.has(day)).length
+            const last30 = days.slice(-30).filter((day) => logged.has(day)).length
             const rate = Math.round((last30 / 30) * 100)
             const weekStart = new Date()
             weekStart.setDate(weekStart.getDate() - weekStart.getDay())
@@ -182,7 +182,7 @@ export default function Habits() {
 
                 <div className="mt-4">
                   <div className="mb-2 flex items-baseline justify-between">
-                    <p className="label">{t('habits.last30')}</p>
+                    <p className="label">{lang === 'ar' ? 'آخر ١٢ أسبوعاً' : 'Last 12 weeks'}</p>
                     <span className="num text-[10px] text-navy-400">
                       {days.filter((day) => logged.has(day)).length}/{days.length}
                     </span>
