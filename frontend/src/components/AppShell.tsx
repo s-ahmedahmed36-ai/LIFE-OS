@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CommandPalette from './CommandPalette'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -8,6 +9,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Search,
   Repeat,
   Settings,
   Sparkles,
@@ -166,6 +168,15 @@ export default function AppShell() {
             {current ? t(current.key) : ''}
           </h1>
           <div className="ms-auto flex items-center gap-2">
+            <button
+              onClick={() => window.dispatchEvent(new Event('lifeos:palette'))}
+              className="hidden items-center gap-2 rounded-xl border border-navy-900/10 px-2.5 py-1.5 text-xs text-navy-500 transition-colors hover:border-navy-900/20 hover:text-navy-700 sm:flex dark:border-white/10 dark:text-navy-300 dark:hover:text-white"
+              aria-label={t('cmd.open')}
+            >
+              <Search size={13} />
+              <span>{t('cmd.open')}</span>
+              <kbd className="rounded border border-navy-900/10 px-1 text-[10px] dark:border-white/15">⌘K</kbd>
+            </button>
             {user?.email?.endsWith('@lifeos.demo') && (
               <span className="chip bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300">
                 {t('demo.badge')}
@@ -183,6 +194,7 @@ export default function AppShell() {
           <Outlet />
         </main>
       </div>
+      <CommandPalette />
       <Toast />
     </div>
   )

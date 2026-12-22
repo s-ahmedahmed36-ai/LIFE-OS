@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useApp } from '../context/AppContext'
@@ -30,6 +31,16 @@ export default function Planner() {
   const [filter, setFilter] = useState<Filter>('all')
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  // The command palette (and any link) can ask for the create dialog directly.
+  useEffect(() => {
+    if (searchParams.get('new') === 'task') {
+      setOpen(true)
+      searchParams.delete('new')
+      setSearchParams(searchParams, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
   const [editing, setEditing] = useState<Task | null>(null)
   const [form, setForm] = useState(emptyForm)
   const [busy, setBusy] = useState(false)
