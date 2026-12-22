@@ -6,11 +6,12 @@ import { useApp } from '../context/AppContext'
 import { api } from '../lib/api'
 import type { Budget, Snapshot, Transaction } from '../lib/types'
 import { dayLabel, money, monthLabel, pct, toISODate } from '../lib/format'
-import { Card, EmptyState, Field, Modal, ProgressBar, SectionTitle, Spinner, Stat } from '../components/ui'
+import { Card, EmptyState, Field, Modal, ProgressBar, SectionTitle, Skeleton, Spinner, Stat, StatSkeleton } from '../components/ui'
 
 const CATEGORIES = ['food', 'transport', 'study', 'subscriptions', 'health', 'fun', 'rent', 'bills', 'other']
 const INCOME_CATEGORIES = ['salary', 'other']
-const COLORS = ['#2B9B83', '#142C45', '#4cbb9f', '#6d8aa8', '#1f7d6a', '#9fb6cc', '#175045', '#476582', '#c9d8e6']
+// One hue, ordered by weight: colour carries no meaning here, the order does.
+const COLORS = ['#142C45', '#223A52', '#2F4C68', '#476582', '#6D8AA8', '#9FB6CC', '#C9D8E6']
 
 export default function Finance() {
   const { t } = useTranslation()
@@ -100,8 +101,23 @@ export default function Finance() {
 
   if (loading || !snapshot) {
     return (
-      <div className="grid h-[50vh] place-items-center">
-        <Spinner className="h-7 w-7 text-green-500" />
+      <div className="space-y-5">
+        <Skeleton className="h-8 w-52" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <StatSkeleton key={i} />
+          ))}
+        </div>
+        <div className="grid gap-3 lg:grid-cols-3">
+          <div className="card p-6 lg:col-span-2">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="mt-6 h-48 w-full" />
+          </div>
+          <div className="card p-6">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="mt-6 h-32 w-full" />
+          </div>
+        </div>
       </div>
     )
   }
@@ -114,8 +130,8 @@ export default function Finance() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">{t('finance.title')}</h1>
-          <p className="mt-1 text-sm text-navy-400">{t('finance.sub')}</p>
+          <h1 className="page-title">{t('finance.title')}</h1>
+          <p className="mt-1.5 text-[13px] text-navy-400">{t('finance.sub')}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={() => setBudgetOpen(true)} className="btn-ghost">
@@ -127,24 +143,28 @@ export default function Finance() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Stat label={t('finance.income')} value={money(snapshot.finance.month_income, currency, lang)} icon={<ArrowDownLeft size={16} />} tone="green" />
         <Stat label={t('finance.expense')} value={money(snapshot.finance.month_expense, currency, lang)} icon={<ArrowUpRight size={16} />} tone="rose" />
         <Stat label={t('finance.net')} value={money(snapshot.finance.month_net, currency, lang)} icon={<TrendingUp size={16} />} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-3 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <SectionTitle title={t('finance.trend')} subtitle={t('analytics.month')} />
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={series} barGap={4}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e6edf4" vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#6d8aa8' }} />
-                <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 12, fill: '#6d8aa8' }} />
-                <Tooltip formatter={(value) => money(Number(value ?? 0), currency, lang)} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
-                <Bar isAnimationActive={false} dataKey="income" fill="#142C45" radius={[6, 6, 0, 0]} />
-                <Bar isAnimationActive={false} dataKey="expense" fill="#2B9B83" radius={[6, 6, 0, 0]} />
+                <CartesianGrid strokeDasharray="1 4" stroke="currentColor" className="text-navy-900/10 dark:text-white/10" vertical={false} />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#6d8aa8' }} dy={4} />
+                <YAxis tickLine={false} axisLine={false} width={44} tick={{ fontSize: 11, fill: '#6d8aa8' }} />
+                <Tooltip
+                  formatter={(value) => money(Number(value ?? 0), currency, lang)}
+                  contentStyle={{ borderRadius: 8, border: '1px solid rgba(20,44,69,0.1)', fontSize: 12, boxShadow: 'none' }}
+                  cursor={{ fill: 'rgba(20,44,69,0.04)' }}
+                />
+                <Bar isAnimationActive={false} dataKey="income" fill="#142C45" radius={[2, 2, 0, 0]} maxBarSize={26} />
+                <Bar isAnimationActive={false} dataKey="expense" fill="#9FB6CC" radius={[2, 2, 0, 0]} maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -164,9 +184,9 @@ export default function Finance() {
                       data={snapshot.finance.categories}
                       dataKey="amount"
                       nameKey="category"
-                      innerRadius={44}
-                      outerRadius={70}
-                      paddingAngle={2}
+                      innerRadius={52}
+                      outerRadius={74}
+                      paddingAngle={1}
                       stroke="none"
                     >
                       {snapshot.finance.categories.map((entry, index) => (
@@ -191,7 +211,7 @@ export default function Finance() {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-3 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <SectionTitle title={t('finance.budgets')} subtitle={t('finance.budgetSub')} />
           {snapshot.finance.budgets.length === 0 ? (

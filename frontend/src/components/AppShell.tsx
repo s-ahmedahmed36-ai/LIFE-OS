@@ -34,12 +34,12 @@ const NAV = [
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-navy-900 text-sm font-black text-white dark:bg-green-500 dark:text-navy-950">
+      <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-navy-900 text-[13px] font-semibold text-white dark:bg-white dark:text-navy-950">
         L
       </span>
       {!compact && (
-        <span className="text-[15px] font-extrabold tracking-tight text-navy-900 dark:text-white">
-          LIFE<span className="text-green-500">OS</span>
+        <span className="text-[14px] font-semibold tracking-[-0.01em] text-navy-900 dark:text-white">
+          LIFE OS
         </span>
       )}
     </div>
@@ -51,7 +51,7 @@ function LangToggle() {
   return (
     <button
       onClick={() => void setLang(lang === 'ar' ? 'en' : 'ar')}
-      className="rounded-xl border border-navy-200 px-2.5 py-1.5 text-xs font-bold text-navy-600 transition hover:bg-navy-50 dark:border-white/10 dark:text-navy-200 dark:hover:bg-white/10"
+      className="h-8 rounded-[8px] border border-navy-900/10 px-2 text-[11px] font-semibold text-navy-500 transition-colors duration-150 ease-out hover:border-navy-900/20 hover:text-navy-900 dark:border-white/10 dark:text-navy-300 dark:hover:border-white/20 dark:hover:text-white"
       aria-label="Switch language"
     >
       {lang === 'ar' ? 'EN' : 'ع'}
@@ -64,7 +64,7 @@ function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="rounded-xl border border-navy-200 p-2 text-navy-600 transition hover:bg-navy-50 dark:border-white/10 dark:text-navy-200 dark:hover:bg-white/10"
+      className="grid h-8 w-8 place-items-center rounded-[8px] border border-navy-900/10 text-navy-500 transition-colors duration-150 ease-out hover:border-navy-900/20 hover:text-navy-900 dark:border-white/10 dark:text-navy-300 dark:hover:border-white/20 dark:hover:text-white"
       aria-label="Switch theme"
     >
       {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -88,14 +88,14 @@ export default function AppShell() {
           end={end}
           onClick={() => setOpen(false)}
           className={({ isActive }) =>
-            `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+            `group relative flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13px] transition-colors duration-150 ease-out ${
               isActive
-                ? 'bg-navy-900 text-white shadow-sm dark:bg-green-500 dark:text-navy-950'
-                : 'text-navy-500 hover:bg-navy-50 hover:text-navy-900 dark:text-navy-300 dark:hover:bg-white/5 dark:hover:text-white'
+                ? 'bg-navy-900/[0.05] font-semibold text-navy-900 dark:bg-white/[0.08] dark:text-white'
+                : 'font-medium text-navy-500 hover:bg-navy-900/[0.03] hover:text-navy-900 dark:text-navy-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
             }`
           }
         >
-          <Icon size={18} strokeWidth={2.2} />
+          <Icon size={16} strokeWidth={1.75} />
           <span>{t(key)}</span>
         </NavLink>
       ))}
@@ -105,15 +105,14 @@ export default function AppShell() {
   return (
     <div className="min-h-screen bg-soft dark:bg-navy-950">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-[264px] flex-col border-e border-navy-100 bg-white px-4 py-6 lg:flex dark:border-white/8 dark:bg-navy-900">
-        <div className="px-2">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-[248px] flex-col border-e border-navy-900/[0.07] bg-white px-3 py-5 lg:flex dark:border-white/[0.08] dark:bg-navy-950">
+        <div className="px-1.5">
           <Logo />
-          <p className="mt-1 text-[11px] font-medium text-navy-400">{t('app.tagline')}</p>
         </div>
-        <div className="mt-8">{nav}</div>
+        <div className="mt-7">{nav}</div>
         <div className="mt-auto space-y-3 pt-6">
-          <div className="flex items-center gap-3 rounded-xl bg-navy-50 p-3 dark:bg-white/5">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-green-500 text-xs font-bold text-white">
+          <div className="flex items-center gap-2.5 rounded-[10px] border border-navy-900/[0.06] p-2.5 dark:border-white/[0.08]">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-navy-900 text-[10px] font-semibold text-white dark:bg-white dark:text-navy-950">
               {initials(user?.full_name ?? 'L O')}
             </span>
             <div className="min-w-0">
@@ -123,7 +122,7 @@ export default function AppShell() {
           </div>
           <button
             onClick={() => void signOut()}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-navy-500 transition hover:bg-navy-50 hover:text-navy-900 dark:text-navy-300 dark:hover:bg-white/5"
+            className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] font-medium text-navy-500 transition-colors duration-150 ease-out hover:bg-navy-900/[0.03] hover:text-navy-900 dark:text-navy-400 dark:hover:bg-white/[0.05] dark:hover:text-white"
           >
             <LogOut size={16} /> {t('common.signout')}
           </button>
@@ -152,8 +151,8 @@ export default function AppShell() {
         </div>
       )}
 
-      <div className="lg:ps-[264px]">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-navy-100 bg-soft/85 px-4 backdrop-blur-md sm:px-6 dark:border-white/8 dark:bg-navy-950/85">
+      <div className="lg:ps-[248px]">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-navy-900/[0.07] bg-soft/80 px-4 backdrop-blur-md sm:px-6 dark:border-white/[0.08] dark:bg-navy-950/80">
           <button
             onClick={() => setOpen(true)}
             className="rounded-xl border border-navy-200 p-2 text-navy-600 lg:hidden dark:border-white/10 dark:text-navy-200"
@@ -164,19 +163,19 @@ export default function AppShell() {
           <span className="lg:hidden">
             <Logo compact />
           </span>
-          <h1 className="hidden text-sm font-semibold text-navy-500 lg:block dark:text-navy-300">
+          <h1 className="label hidden lg:block">
             {current ? t(current.key) : ''}
           </h1>
           <div className="ms-auto flex items-center gap-2">
             <LangToggle />
             <ThemeToggle />
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-navy-900 text-xs font-bold text-white dark:bg-green-500 dark:text-navy-950">
+            <span className="grid h-8 w-8 place-items-center rounded-full border border-navy-900/10 text-[10px] font-semibold text-navy-700 dark:border-white/15 dark:text-white">
               {initials(user?.full_name ?? 'L O')}
             </span>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:py-8">
+        <main className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-6 lg:py-8">
           <Outlet />
         </main>
       </div>

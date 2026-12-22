@@ -1,14 +1,23 @@
 """Database engine, session factory and the declarative base."""
+import os
 from collections.abc import Iterator
 
 from sqlalchemy import create_engine, event
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import settings
 
 _url = settings.resolved_database_url
 
-if settings.is_postgres:
+# Serverless hosts run every invocation in its own process, so a process-wide
+# pool would only pin connections per lambda. NullPool opens one connection per
+# request and closes it at the end.
+_serverless = bool(os.environ.get("VERCEL") or os.environ.get("SERVERLESS"))
+
+if settings.is_postgres and _serverless:
+    engine = create_engine(_url, pool_pre_ping=True, poolclass=NullPool)
+elif settings.is_postgres:
     engine = create_engine(_url, pool_pre_ping=True, pool_size=5, max_overflow=5)
 else:
     engine = create_engine(_url, connect_args={"check_same_thread": False})

@@ -7,7 +7,7 @@ import { useApp } from '../context/AppContext'
 import { api } from '../lib/api'
 import type { Snapshot, Task } from '../lib/types'
 import { dueLabel, longDate, money, monthLabel, pct, timeLabel } from '../lib/format'
-import { Card, EmptyState, ProgressBar, Ring, SectionTitle, Spinner, Stat } from '../components/ui'
+import { Card, EmptyState, ProgressBar, Ring, SectionTitle, Skeleton, Spinner, Stat, StatSkeleton } from '../components/ui'
 
 function greetingKey(hour: number) {
   if (hour < 12) return 'dash.greetingMorning'
@@ -81,8 +81,26 @@ export default function Dashboard() {
 
   if (loading || !snapshot) {
     return (
-      <div className="grid h-[60vh] place-items-center">
-        <Spinner className="h-7 w-7 text-green-500" />
+      <div className="space-y-6">
+        <div>
+          <Skeleton className="h-3 w-40" />
+          <Skeleton className="mt-3 h-8 w-64" />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <StatSkeleton key={i} />
+          ))}
+        </div>
+        <div className="grid gap-3 lg:grid-cols-3">
+          <div className="card p-6 lg:col-span-2">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="mt-6 h-40 w-full" />
+          </div>
+          <div className="card p-6">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="mt-4 h-24 w-full" />
+          </div>
+        </div>
       </div>
     )
   }
@@ -105,15 +123,15 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-navy-400">{longDate(now, lang)}</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-navy-900 dark:text-white">
+          <p className="label">{longDate(now, lang)}</p>
+          <h1 className="page-title mt-1">
             {t(greetingKey(hour))}
             {lang === 'ar' ? ' ' : ', '}
             <span dir="ltr" className="inline-block">
               {user?.full_name.split(' ')[0]}
             </span>
           </h1>
-          <p className="mt-1 text-sm text-navy-400">{t('dash.sub')}</p>
+          <p className="mt-1.5 text-[13px] text-navy-400">{t('dash.sub')}</p>
         </div>
         <form onSubmit={addQuickTask} className="flex w-full max-w-sm items-center gap-2">
           <input
@@ -142,7 +160,7 @@ export default function Dashboard() {
         </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label={t('dash.kpi.tasksToday')}
           value={String(snapshot.tasks.due_today)}
@@ -175,8 +193,8 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
+      <div className="grid gap-3 lg:grid-cols-3">
+        <div className="space-y-3 lg:col-span-2">
           <Card>
             <SectionTitle
               title={t('dash.todayTasks')}
@@ -242,20 +260,24 @@ export default function Dashboard() {
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={snapshot.finance.series.map((m) => ({ ...m, label: monthLabel(m.month, lang) }))}>
-                    <defs>
-                      <linearGradient id="expense" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#2B9B83" stopOpacity={0.35} />
-                        <stop offset="100%" stopColor="#2B9B83" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e6edf4" vertical={false} />
-                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#6d8aa8' }} />
-                    <YAxis tickLine={false} axisLine={false} width={44} tick={{ fontSize: 12, fill: '#6d8aa8' }} />
+                    <CartesianGrid strokeDasharray="1 4" stroke="currentColor" className="text-navy-900/10 dark:text-white/10" vertical={false} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#6d8aa8' }} dy={4} />
+                    <YAxis tickLine={false} axisLine={false} width={40} tick={{ fontSize: 11, fill: '#6d8aa8' }} />
                     <Tooltip
                       formatter={(value) => money(Number(value ?? 0), currency, lang)}
                       contentStyle={{ borderRadius: 12, border: '1px solid #e6edf4', fontSize: 12 }}
                     />
-                    <Area isAnimationActive={false} type="monotone" dataKey="expense" stroke="#2B9B83" strokeWidth={2.5} fill="url(#expense)" />
+                    <Area
+                      isAnimationActive={false}
+                      type="monotone"
+                      dataKey="expense"
+                      stroke="#223A52"
+                      strokeWidth={1.5}
+                      fill="#223A52"
+                      fillOpacity={0.06}
+                      dot={false}
+                      activeDot={{ r: 3, strokeWidth: 0 }}
+                    />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -263,7 +285,7 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           <Card className="bg-navy-900 text-white">
             <div className="flex items-center gap-2 text-green-300">
               <Sparkles size={16} />

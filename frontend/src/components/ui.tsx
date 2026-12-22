@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`card p-5 ${className}`}>{children}</div>
+  return <div className={`card p-6 ${className}`}>{children}</div>
 }
 
 export function SectionTitle({
@@ -16,10 +16,10 @@ export function SectionTitle({
   action?: ReactNode
 }) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
+    <div className="mb-5 flex items-start justify-between gap-3">
       <div>
-        <h2 className="text-base font-bold text-navy-900 dark:text-white">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-sm text-navy-400">{subtitle}</p>}
+        <h2 className="card-title">{title}</h2>
+        {subtitle && <p className="mt-1 text-[13px] leading-5 text-navy-400">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -46,13 +46,13 @@ export function Stat({
     rose: 'text-rose-600 dark:text-rose-400',
   }
   return (
-    <div className="card p-4">
+    <div className="card p-6">
       <div className="flex items-center justify-between">
         <span className="label">{label}</span>
-        {icon && <span className="text-navy-300 dark:text-navy-500">{icon}</span>}
+        {icon && <span className="text-navy-300 dark:text-navy-600">{icon}</span>}
       </div>
-      <div className={`mt-2 text-2xl font-extrabold tracking-tight ${tones[tone]}`}>{value}</div>
-      {hint && <div className="mt-1 text-xs text-navy-400">{hint}</div>}
+      <div className={`mt-3 ${tone === 'default' ? 'value-xl' : `value-xl ${tones[tone]}`}`}>{value}</div>
+      {hint && <div className="num mt-2 text-[12px] leading-4 text-navy-400">{hint}</div>}
     </div>
   )
 }
@@ -65,7 +65,7 @@ export function ProgressBar({ value, tone = 'green' }: { value: number; tone?: '
     rose: 'bg-rose-500',
   }
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-navy-100 dark:bg-white/10">
+    <div className="h-1 w-full overflow-hidden rounded-full bg-navy-900/[0.08] dark:bg-white/10">
       <div
         className={`h-full rounded-full transition-all duration-500 ${colors[tone]}`}
         style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
@@ -109,9 +109,9 @@ export function Ring({ value, size = 64, label }: { value: number; size?: number
 
 export function EmptyState({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-navy-200 px-6 py-10 text-center dark:border-white/10">
-      <p className="font-semibold text-navy-700 dark:text-navy-200">{title}</p>
-      {subtitle && <p className="max-w-sm text-sm text-navy-400">{subtitle}</p>}
+    <div className="flex flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-navy-900/[0.10] px-6 py-10 text-center dark:border-white/10">
+      <p className="text-[13px] font-medium text-navy-600 dark:text-navy-200">{title}</p>
+      {subtitle && <p className="max-w-sm text-[13px] leading-5 text-navy-400">{subtitle}</p>}
       {action}
     </div>
   )
@@ -165,6 +165,20 @@ export function Field({ label, children, hint }: { label: string; children: Reac
       {children}
       {hint && <span className="mt-1 block text-xs text-navy-400">{hint}</span>}
     </label>
+  )
+}
+
+export function Skeleton({ className = '' }: { className?: string }) {
+  return <div className={`skeleton ${className}`} />
+}
+
+export function StatSkeleton() {
+  return (
+    <div className="card p-6">
+      <Skeleton className="h-3 w-24" />
+      <Skeleton className="mt-4 h-8 w-28" />
+      <Skeleton className="mt-3 h-3 w-20" />
+    </div>
   )
 }
 

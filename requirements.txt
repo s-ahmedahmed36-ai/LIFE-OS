@@ -1,0 +1,24 @@
+# Web framework
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+email-validator==2.4.0
+
+# Data layer
+SQLAlchemy==2.0.59
+psycopg[binary]==3.3.10
+
+# Auth
+PyJWT==2.3.0
+bcrypt==5.1.0
+
+# Settings and validation
+pydantic==2.14.4
+pydantic-settings==2.15.0
+
+# Analytics and machine learning
+pandas==2.3.3
+numpy==2.2.6
+scikit-learn==1.7.2
+
+# Tests
