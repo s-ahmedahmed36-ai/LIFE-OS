@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, BarChart3, CalendarCheck, Moon, Repeat, Sparkles, Target, Wallet } from 'lucide-react'
@@ -13,6 +14,20 @@ const FEATURES = [
 export default function Landing() {
   const { t } = useTranslation()
   const { lang, setLang, theme, toggleTheme } = useApp()
+  const [demoBusy, setDemoBusy] = useState(false)
+
+  /** One tap into a seeded demo account, in the visitor's current language. */
+  async function startDemo() {
+    if (demoBusy) return
+    setDemoBusy(true)
+    try {
+      const res = await fetch(`/api/demo/session?lang=${lang}`, { method: 'POST', credentials: 'include' })
+      if (!res.ok) throw new Error('demo failed')
+      window.location.assign('/app')
+    } catch {
+      setDemoBusy(false)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-soft dark:bg-navy-950">
@@ -62,6 +77,13 @@ export default function Landing() {
               <Link to="/register" className="btn-primary px-5 py-3 text-[15px]">
                 {t('landing.cta')} <ArrowRight size={17} className="rtl:rotate-180" />
               </Link>
+              <button
+                onClick={() => void startDemo()}
+                disabled={demoBusy}
+                className="btn-ghost px-5 py-3 text-[15px] disabled:opacity-60"
+              >
+                {demoBusy ? '…' : t('landing.demo')}
+              </button>
               <Link to="/login" className="btn-ghost px-5 py-3 text-[15px]">
                 {t('landing.secondary')}
               </Link>

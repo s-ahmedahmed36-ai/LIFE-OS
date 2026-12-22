@@ -4,6 +4,7 @@ Everything it writes belongs to the signed-in user and can be removed again
 with one call. The interface labels it as sample data until the user clears it.
 """
 import random
+import secrets
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 
@@ -11,8 +12,10 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.api.auth import _set_session_cookie
 from app.api.deps import get_current_user
 from app.database.base import get_db
+from app.services.security import hash_password
 from app.models import (
     AIConversation,
     Budget,
@@ -108,6 +111,32 @@ CONTENT = {
         "income": "الدخل الشهري",
     },
 }
+
+
+@router.post("/session", status_code=status.HTTP_201_CREATED)
+def demo_session(response: Response, lang: str = "en", db: Session = Depends(get_db)):
+    """Sign a visitor straight into a fresh, seeded demo account.
+
+    The point is the LinkedIn link: most people who click will not fill in a
+    sign-up form, so this gives them a real account with real data in one tap.
+    Each call creates its own throwaway account, so two visitors never share
+    rows, and it is labelled as demo data in the interface.
+    """
+    user = User(
+        full_name="Demo Visitor",
+        email=f"demo.{secrets.token_hex(6)}@lifeos.demo",
+        password_hash=hash_password(secrets.token_urlsafe(24)),
+        language="ar" if lang == "ar" else "en",
+        timezone="Africa/Cairo",
+        currency="EGP",
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    seed(user=user, db=db)
+    _set_session_cookie(response, user)
+    return {"email": user.email, "full_name": user.full_name, "is_demo": True}
 
 
 @router.post("/seed", status_code=status.HTTP_201_CREATED)

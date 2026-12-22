@@ -167,6 +167,11 @@ export default function AppShell() {
             {current ? t(current.key) : ''}
           </h1>
           <div className="ms-auto flex items-center gap-2">
+            {user?.email?.endsWith('@lifeos.demo') && (
+              <span className="chip bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300">
+                {t('demo.badge')}
+              </span>
+            )}
             <LangToggle />
             <ThemeToggle />
             <span className="grid h-8 w-8 place-items-center rounded-full border border-navy-900/10 text-[10px] font-semibold text-navy-700 dark:border-white/15 dark:text-white">

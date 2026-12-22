@@ -57,6 +57,9 @@ export const messages = {
     'landing.sub':
       'Tasks, money, habits and goals in one place, with an assistant that reads your real numbers and tells you what to do next.',
     'landing.cta': 'Get started free',
+    'landing.demo': 'Try the demo',
+    'landing.demoNote': 'Opens a sample account with demo data. No sign-up.',
+    'demo.badge': 'Demo data',
     'landing.secondary': 'See a live demo',
     'landing.f1.title': 'Plan the day',
     'landing.f1.body': 'Priorities, deadlines and a calendar that shows what actually matters today.',
@@ -329,6 +332,9 @@ export const messages = {
     'landing.sub':
       'مهامك وفلوسك وعاداتك وأهدافك في مكان واحد، مع مساعد بيقرأ أرقامك الحقيقية ويقولك تعمل إيه بعد كده.',
     'landing.cta': 'ابدأ مجاناً',
+    'landing.demo': 'جرّب النسخة التجريبية',
+    'landing.demoNote': 'يفتح حساباً تجريبياً ببيانات نموذجية، بدون تسجيل.',
+    'demo.badge': 'بيانات تجريبية',
     'landing.secondary': 'شوف نسخة تجريبية',
     'landing.f1.title': 'خطّط يومك',
     'landing.f1.body': 'أولويات ومواعيد نهائية وتقويم بيوريك المهم فعلاً النهاردة.',
