@@ -1,0 +1,150 @@
+"""End-to-end tests through the HTTP layer, the way the browser uses it."""
+from datetime import date, timedelta
+
+
+def test_register_login_logout(client):
+    res = client.post(
+        "/api/auth/register",
+        json={"full_name": "Sara Ali", "email": "sara@example.com", "password": "passw0rd1"},
+    )
+    assert res.status_code == 201
+    assert res.json()["email"] == "sara@example.com"
+    assert "password_hash" not in res.json()
+
+    assert client.get("/api/auth/me").status_code == 200
+    client.post("/api/auth/logout")
+    assert client.get("/api/auth/me").status_code == 401
+
+    assert client.post("/api/auth/login", json={"email": "sara@example.com", "password": "wrong"}).status_code == 401
+    ok = client.post("/api/auth/login", json={"email": "sara@example.com", "password": "passw0rd1"})
+    assert ok.status_code == 200
+
+
+def test_duplicate_email_rejected(client):
+    body = {"full_name": "Omar", "email": "omar@example.com", "password": "passw0rd1"}
+    assert client.post("/api/auth/register", json=body).status_code == 201
+    assert client.post("/api/auth/register", json=body).status_code == 409
+
+
+def test_weak_password_rejected(client):
+    res = client.post("/api/auth/register", json={"full_name": "Weak", "email": "w@example.com", "password": "abcdefgh"})
+    assert res.status_code == 422
+
+
+def test_task_crud(auth_client):
+    created = auth_client.post("/api/tasks", json={"title": "Write the tests", "priority": "high"})
+    assert created.status_code == 201
+    task_id = created.json()["id"]
+
+    listed = auth_client.get("/api/tasks").json()
+    assert any(t["id"] == task_id for t in listed)
+
+    done = auth_client.patch(f"/api/tasks/{task_id}", json={"status": "done"})
+    assert done.status_code == 200
+    assert done.json()["completed_at"] is not None
+
+    assert auth_client.delete(f"/api/tasks/{task_id}").status_code == 204
+    assert all(t["id"] != task_id for t in auth_client.get("/api/tasks").json())
+
+
+def test_one_user_cannot_see_another_users_data(client):
+    """Two browsers, two accounts: the second sees nothing of the first."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    client.post("/api/auth/register", json={"full_name": "Ann", "email": "a@example.com", "password": "passw0rd1"})
+    mine = client.post("/api/tasks", json={"title": "Private task"}).json()
+
+    other = TestClient(app)
+    res = other.post("/api/auth/register", json={"full_name": "Ben", "email": "b@example.com", "password": "passw0rd1"})
+    assert res.status_code == 201
+    assert other.get("/api/tasks").json() == []
+    assert other.patch(f"/api/tasks/{mine['id']}", json={"title": "hijack"}).status_code == 404
+    assert other.delete(f"/api/tasks/{mine['id']}").status_code == 404
+
+
+def test_transactions_and_overview(auth_client):
+    today = date.today().isoformat()
+    auth_client.post(
+        "/api/transactions",
+        json={"type": "income", "category": "salary", "amount": 9000, "transaction_date": today},
+    )
+    auth_client.post(
+        "/api/transactions",
+        json={"type": "expense", "category": "food", "amount": 250.5, "transaction_date": today},
+    )
+    txs = auth_client.get("/api/transactions").json()
+    assert len(txs) >= 2
+
+    overview = auth_client.get("/api/analytics/overview").json()
+    assert overview["finance"]["month_expense"] >= 250.5
+    assert overview["finance"]["month_income"] >= 9000
+    assert overview["user"]["currency"] == "EGP"
+
+
+def test_budget_status(auth_client):
+    today = date.today().isoformat()
+    auth_client.post("/api/budgets", json={"category": "food", "limit_amount": 1000})
+    auth_client.post(
+        "/api/transactions",
+        json={"type": "expense", "category": "food", "amount": 1200, "transaction_date": today},
+    )
+    overview = auth_client.get("/api/analytics/overview").json()
+    food = next(b for b in overview["finance"]["budgets"] if b["category"] == "food")
+    assert food["over_budget"] is True
+    assert food["used_pct"] == 120.0
+
+
+def test_habit_log_is_idempotent(auth_client):
+    habit = auth_client.post("/api/habits", json={"name": "Read", "target_per_week": 7}).json()
+    today = date.today().isoformat()
+    auth_client.post(f"/api/habits/{habit['id']}/logs", json={"log_date": today, "completed": True})
+    auth_client.post(f"/api/habits/{habit['id']}/logs", json={"log_date": today, "completed": True})
+    habits = auth_client.get("/api/habits").json()
+    mine = next(h for h in habits if h["id"] == habit["id"])
+    assert len(mine["logs"]) == 1
+
+
+def test_goal_progress_follows_milestones(auth_client):
+    goal = auth_client.post("/api/goals", json={"title": "Ship v1"}).json()
+    for title in ("Schema", "Auth", "Deploy"):
+        goal = auth_client.post(f"/api/goals/{goal['id']}/milestones", json={"title": title}).json()
+    assert goal["progress"] == 0
+
+    first = goal["milestones"][0]["id"]
+    goal = auth_client.patch(f"/api/goals/{goal['id']}/milestones/{first}", json={"is_done": True}).json()
+    assert goal["progress"] == 33
+
+    task = auth_client.post("/api/tasks", json={"title": "Linked", "goal_id": goal["id"]}).json()
+    assert task["goal_id"] == goal["id"]
+
+
+def test_assistant_answers_from_real_data(auth_client):
+    today = date.today().isoformat()
+    auth_client.post("/api/tasks", json={"title": "Finish the poster", "priority": "high"})
+    auth_client.post(
+        "/api/transactions",
+        json={"type": "expense", "category": "food", "amount": 450, "transaction_date": today},
+    )
+    res = auth_client.post("/api/ai/chat", json={"message": "Analyse my spending"})
+    assert res.status_code == 200
+    body = res.json()
+    assert "450" in body["reply"]
+    assert body["used"]
+    assert body["conversation_id"]
+
+
+def test_account_deletion_removes_everything(client):
+    client.post("/api/auth/register", json={"full_name": "Temp", "email": "temp@example.com", "password": "passw0rd1"})
+    client.post("/api/tasks", json={"title": "temp task"})
+    assert client.request("DELETE", "/api/users/me", json={"password": "passw0rd1"}).status_code == 204
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.post("/api/auth/login", json={"email": "temp@example.com", "password": "passw0rd1"}).status_code == 401
+
+
+def test_export_contains_own_data(auth_client):
+    auth_client.post("/api/tasks", json={"title": "Exported task"})
+    data = auth_client.get("/api/users/me/export").json()
+    assert any(t["title"] == "Exported task" for t in data["tasks"])
+    assert data["profile"]["email"] == "ahmed@example.com"
