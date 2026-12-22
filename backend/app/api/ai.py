@@ -79,7 +79,7 @@ def delete_conversation(
 def daily_brief(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """The dashboard's short read of the day. Not stored as a conversation."""
     snapshot = build_snapshot(db, user)
-    result = answer("summary", snapshot, user.language)
+    result = generate_reply("summary", snapshot, user.language)
     return {"reply": result["reply"], "used": result["used"]}
 
 

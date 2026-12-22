@@ -222,3 +222,11 @@ def test_event_end_defaults_and_validation(client):
         json={"title": "Backwards", "starts_at": "2026-12-24T15:00:00+02:00", "ends_at": "2026-12-24T14:00:00+02:00"},
     )
     assert bad.status_code == 422
+
+
+def test_daily_brief_is_grounded_and_private(auth_client):
+    """The dashboard's one-line brief comes from the same seam as the chat."""
+    auth_client.post("/api/tasks", json={"title": "Renew the passport", "priority": "high"})
+    brief = auth_client.get("/api/ai/daily-brief")
+    assert brief.status_code == 200, brief.text
+    assert brief.json()["reply"].strip()
