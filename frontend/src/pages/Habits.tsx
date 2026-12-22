@@ -184,7 +184,7 @@ export default function Habits() {
                   <div className="mb-2 flex items-baseline justify-between">
                     <p className="label">{t('habits.last30')}</p>
                     <span className="num text-[10px] text-navy-400">
-                      {logged.size}/{days.length}
+                      {days.filter((day) => logged.has(day)).length}/{days.length}
                     </span>
                   </div>
                   <div className="flex gap-[3px]">
@@ -197,14 +197,14 @@ export default function Habits() {
                               onClick={() => void toggleDay(habit, day)}
                               title={day}
                               aria-label={day}
-                              className={`h-[13px] w-[13px] rounded-[3px] transition-transform duration-150 ease-out hover:scale-125 ${
+                              className={`h-4 w-4 rounded-[3px] transition-transform duration-150 ease-out hover:scale-125 ${
                                 logged.has(day)
                                   ? COLORS[habit.color] ?? 'bg-green-500'
                                   : 'bg-navy-900/[0.07] hover:bg-navy-900/15 dark:bg-white/10 dark:hover:bg-white/25'
                               } ${day === today ? 'ring-1 ring-navy-900/60 ring-offset-1 dark:ring-white/70' : ''}`}
                             />
                           ) : (
-                            <span key={`pad-${dayIndex}`} className="h-[13px] w-[13px]" />
+                            <span key={`pad-${dayIndex}`} className="h-4 w-4" />
                           ),
                         )}
                       </div>
