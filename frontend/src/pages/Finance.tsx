@@ -153,7 +153,7 @@ export default function Finance() {
 
       <div className="grid gap-3 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <SectionTitle title={t('finance.trend')} subtitle={t('analytics.month')} />
+          <SectionTitle title={t('finance.trend')} subtitle={`${t('analytics.month')} · ${currency}`} />
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={series} barGap={3} margin={{ top: 8, right: 6, left: 0, bottom: 0 }}>

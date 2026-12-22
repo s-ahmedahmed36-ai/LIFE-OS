@@ -255,7 +255,7 @@ export default function Dashboard() {
           </Card>
 
           <Card>
-            <SectionTitle title={t('dash.spending')} subtitle={t('dash.spendingSub')} />
+            <SectionTitle title={t('dash.spending')} subtitle={`${t('dash.spendingSub')} · ${currency}`} />
             {snapshot.finance.series.every((m) => m.expense === 0) ? (
               <EmptyState title={t('dash.emptyMoney')} />
             ) : (

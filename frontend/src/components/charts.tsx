@@ -68,7 +68,18 @@ export function ChartTooltip({ active, payload, label, currency, lang, labels, f
 /** Axis tick styling, shared so no chart drifts. */
 export const tickStyle = { fontSize: 11, fill: CHART.tick }
 
-/** Money on an axis, shortened so ticks stay readable: 12.5k, 1.2M. */
-export function moneyTick(currency: string, lang: Lang) {
-  return (value: number) => money(Number(value), currency, lang, true)
+/**
+ * Axis ticks carry the number only: the currency lives in the card's subtitle.
+ * Printing "EGP 6,000" on every tick is what makes default chart screenshots
+ * unreadable, and it clips inside a narrow axis.
+ */
+export function moneyTick(_currency: string, lang: Lang) {
+  const formatter = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { maximumFractionDigits: 1 })
+  return (value: number) => {
+    const v = Number(value)
+    const abs = Math.abs(v)
+    if (abs >= 1_000_000) return `${formatter.format(v / 1_000_000)}M`
+    if (abs >= 1_000) return `${formatter.format(v / 1_000)}k`
+    return formatter.format(v)
+  }
 }
