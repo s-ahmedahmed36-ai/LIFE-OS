@@ -44,6 +44,28 @@ export default function Habits() {
     return list
   }, [])
 
+  // Group the same days into calendar columns (Monday first) so the grid reads
+  // like a contribution graph instead of a wall of squares.
+  const weeks = useMemo(() => {
+    const columns: (string | null)[][] = []
+    let column: (string | null)[] = []
+    const first = new Date(`${days[0]}T00:00:00`)
+    const lead = (first.getDay() + 6) % 7
+    for (let i = 0; i < lead; i += 1) column.push(null)
+    for (const day of days) {
+      column.push(day)
+      if (column.length === 7) {
+        columns.push(column)
+        column = []
+      }
+    }
+    if (column.length) {
+      while (column.length < 7) column.push(null)
+      columns.push(column)
+    }
+    return columns
+  }, [days])
+
   async function toggleDay(habit: Habit, day: string) {
     const logged = habit.logs.some((log) => log.log_date === day && log.completed)
     try {
@@ -159,19 +181,33 @@ export default function Habits() {
                 </div>
 
                 <div className="mt-4">
-                  <p className="label mb-2">{t('habits.last30')}</p>
-                  <div className="grid grid-cols-10 gap-1">
-                    {days.map((day) => (
-                      <button
-                        key={day}
-                        onClick={() => void toggleDay(habit, day)}
-                        title={day}
-                        className={`aspect-square rounded-[5px] transition ${
-                          logged.has(day)
-                            ? COLORS[habit.color] ?? 'bg-green-500'
-                            : 'bg-navy-100 hover:bg-navy-200 dark:bg-white/10 dark:hover:bg-white/20'
-                        } ${day === today ? 'ring-2 ring-navy-900 ring-offset-1 dark:ring-white' : ''}`}
-                      />
+                  <div className="mb-2 flex items-baseline justify-between">
+                    <p className="label">{t('habits.last30')}</p>
+                    <span className="num text-[10px] text-navy-400">
+                      {logged.size}/{days.length}
+                    </span>
+                  </div>
+                  <div className="flex gap-[3px]">
+                    {weeks.map((week, weekIndex) => (
+                      <div key={weekIndex} className="flex flex-col gap-[3px]">
+                        {week.map((day, dayIndex) =>
+                          day ? (
+                            <button
+                              key={day}
+                              onClick={() => void toggleDay(habit, day)}
+                              title={day}
+                              aria-label={day}
+                              className={`h-[13px] w-[13px] rounded-[3px] transition-transform duration-150 ease-out hover:scale-125 ${
+                                logged.has(day)
+                                  ? COLORS[habit.color] ?? 'bg-green-500'
+                                  : 'bg-navy-900/[0.07] hover:bg-navy-900/15 dark:bg-white/10 dark:hover:bg-white/25'
+                              } ${day === today ? 'ring-1 ring-navy-900/60 ring-offset-1 dark:ring-white/70' : ''}`}
+                            />
+                          ) : (
+                            <span key={`pad-${dayIndex}`} className="h-[13px] w-[13px]" />
+                          ),
+                        )}
+                      </div>
                     ))}
                   </div>
                 </div>

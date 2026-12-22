@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+
+import { CHART, ChartTooltip, moneyTick, tickStyle } from '../components/charts'
 import { ArrowDownLeft, ArrowUpRight, Plus, Trash2, TrendingUp } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { api } from '../lib/api'
@@ -154,17 +156,16 @@ export default function Finance() {
           <SectionTitle title={t('finance.trend')} subtitle={t('analytics.month')} />
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={series} barGap={4}>
-                <CartesianGrid strokeDasharray="1 4" stroke="currentColor" className="text-navy-900/10 dark:text-white/10" vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#6d8aa8' }} dy={4} />
-                <YAxis tickLine={false} axisLine={false} width={44} tick={{ fontSize: 11, fill: '#6d8aa8' }} />
+              <BarChart data={series} barGap={3} margin={{ top: 8, right: 6, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="2 6" stroke="currentColor" className="text-navy-900/[0.08] dark:text-white/[0.08]" vertical={false} />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={tickStyle} dy={6} />
+                <YAxis tickLine={false} axisLine={false} width={48} tick={tickStyle} tickFormatter={moneyTick(currency, lang)} />
                 <Tooltip
-                  formatter={(value) => money(Number(value ?? 0), currency, lang)}
-                  contentStyle={{ borderRadius: 8, border: '1px solid rgba(20,44,69,0.1)', fontSize: 12, boxShadow: 'none' }}
                   cursor={{ fill: 'rgba(20,44,69,0.04)' }}
+                  content={<ChartTooltip currency={currency} lang={lang} labels={{ income: t('finance.income'), expense: t('finance.expense') }} />}
                 />
-                <Bar isAnimationActive={false} dataKey="income" fill="#142C45" radius={[2, 2, 0, 0]} maxBarSize={26} />
-                <Bar isAnimationActive={false} dataKey="expense" fill="#9FB6CC" radius={[2, 2, 0, 0]} maxBarSize={26} />
+                <Bar dataKey="income" fill={CHART.navy} radius={[3, 3, 0, 0]} maxBarSize={22} animationDuration={CHART.animation} />
+                <Bar dataKey="expense" fill={CHART.green} radius={[3, 3, 0, 0]} maxBarSize={22} animationDuration={CHART.animation} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -180,20 +181,37 @@ export default function Finance() {
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
-                      isAnimationActive={false}
                       data={snapshot.finance.categories}
                       dataKey="amount"
                       nameKey="category"
-                      innerRadius={52}
-                      outerRadius={74}
-                      paddingAngle={1}
+                      innerRadius={54}
+                      outerRadius={76}
+                      paddingAngle={2}
+                      cornerRadius={3}
                       stroke="none"
+                      animationDuration={CHART.animation}
                     >
                       {snapshot.finance.categories.map((entry, index) => (
                         <Cell key={entry.category} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value) => money(Number(value ?? 0), currency, lang)} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                    <Tooltip
+                      content={
+                        <ChartTooltip
+                          currency={currency}
+                          lang={lang}
+                          labels={Object.fromEntries(
+                            snapshot.finance.categories.map((c) => [c.category, t(`cat.${c.category}`, { defaultValue: c.category })]),
+                          )}
+                        />
+                      }
+                    />
+                    <text x="50%" y="47%" textAnchor="middle" className="fill-navy-400 text-[10px]">
+                      {t('finance.expense')}
+                    </text>
+                    <text x="50%" y="57%" textAnchor="middle" className="fill-navy-900 text-[13px] font-semibold dark:fill-white">
+                      {money(snapshot.finance.month_expense, currency, lang, true)}
+                    </text>
                   </PieChart>
                 </ResponsiveContainer>
               </div>

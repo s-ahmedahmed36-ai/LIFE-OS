@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+
+import { CHART, ChartTooltip, moneyTick, tickStyle } from '../components/charts'
 import { TrendingDown, TrendingUp } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { api } from '../lib/api'
@@ -66,11 +68,14 @@ export default function Analytics() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e6edf4" vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#6d8aa8' }} />
-                <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 12, fill: '#6d8aa8' }} />
-                <Tooltip formatter={(value) => money(Number(value ?? 0), currency, lang)} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
-                <Area isAnimationActive={false} type="monotone" dataKey="income" stroke="#142C45" strokeWidth={2} fill="url(#inc)" />
-                <Area isAnimationActive={false} type="monotone" dataKey="expense" stroke="#2B9B83" strokeWidth={2.5} fill="url(#exp)" />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={tickStyle} dy={6} />
+                <YAxis tickLine={false} axisLine={false} width={52} tick={tickStyle} tickFormatter={moneyTick(currency, lang)} />
+                <Tooltip
+                  cursor={{ stroke: CHART.green, strokeWidth: 1, strokeDasharray: '3 3' }}
+                  content={<ChartTooltip currency={currency} lang={lang} />}
+                />
+                <Area animationDuration={CHART.animation} type="monotone" dataKey="income" stroke="#142C45" strokeWidth={2} fill="url(#inc)" />
+                <Area animationDuration={CHART.animation} type="monotone" dataKey="expense" stroke="#2B9B83" strokeWidth={2.5} fill="url(#exp)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

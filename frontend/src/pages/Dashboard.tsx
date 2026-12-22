@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+
+import { CHART, ChartTooltip, moneyTick, tickStyle } from '../components/charts'
 import { ArrowRight, Check, CircleAlert, Clock, Flame, Plus, Sparkles, Target, Wallet } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { api } from '../lib/api'
@@ -259,24 +261,29 @@ export default function Dashboard() {
             ) : (
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={snapshot.finance.series.map((m) => ({ ...m, label: monthLabel(m.month, lang) }))}>
-                    <CartesianGrid strokeDasharray="1 4" stroke="currentColor" className="text-navy-900/10 dark:text-white/10" vertical={false} />
-                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#6d8aa8' }} dy={4} />
-                    <YAxis tickLine={false} axisLine={false} width={40} tick={{ fontSize: 11, fill: '#6d8aa8' }} />
+                  <AreaChart data={snapshot.finance.series.map((m) => ({ ...m, label: monthLabel(m.month, lang) }))} margin={{ top: 8, right: 6, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="spendFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={CHART.green} stopOpacity={0.22} />
+                        <stop offset="100%" stopColor={CHART.green} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="2 6" stroke="currentColor" className="text-navy-900/[0.08] dark:text-white/[0.08]" vertical={false} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={tickStyle} dy={6} />
+                    <YAxis tickLine={false} axisLine={false} width={46} tick={tickStyle} tickFormatter={moneyTick(currency, lang)} />
                     <Tooltip
-                      formatter={(value) => money(Number(value ?? 0), currency, lang)}
-                      contentStyle={{ borderRadius: 12, border: '1px solid #e6edf4', fontSize: 12 }}
+                      cursor={{ stroke: CHART.green, strokeWidth: 1, strokeDasharray: '3 3' }}
+                      content={<ChartTooltip currency={currency} lang={lang} labels={{ expense: t('dash.spending') }} />}
                     />
                     <Area
-                      isAnimationActive={false}
                       type="monotone"
                       dataKey="expense"
-                      stroke="#223A52"
-                      strokeWidth={1.5}
-                      fill="#223A52"
-                      fillOpacity={0.06}
+                      stroke={CHART.green}
+                      strokeWidth={2}
+                      fill="url(#spendFill)"
                       dot={false}
-                      activeDot={{ r: 3, strokeWidth: 0 }}
+                      activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff', fill: CHART.green }}
+                      animationDuration={CHART.animation}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
