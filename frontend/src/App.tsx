@@ -12,6 +12,7 @@ import Goals from './pages/Goals'
 import Analytics from './pages/Analytics'
 import Assistant from './pages/Assistant'
 import Settings from './pages/Settings'
+import CodeGuide from './pages/CodeGuide'
 import { Spinner } from './components/ui'
 
 function Splash() {
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="analytics" element={<Analytics />} />
         <Route path="assistant" element={<Assistant />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="code" element={<CodeGuide />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

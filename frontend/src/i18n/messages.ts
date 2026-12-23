@@ -11,6 +11,7 @@ export const messages = {
     'nav.analytics': 'Analytics',
     'nav.assistant': 'Assistant',
     'nav.settings': 'Settings',
+    'nav.code': 'Code guide',
     'nav.more': 'More',
 
     'common.save': 'Save',
@@ -332,6 +333,7 @@ export const messages = {
     'nav.analytics': 'التحليلات',
     'nav.assistant': 'المساعد',
     'nav.settings': 'الإعدادات',
+    'nav.code': 'شرح الكود',
     'nav.more': 'المزيد',
 
     'common.save': 'حفظ',

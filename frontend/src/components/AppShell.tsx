@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import {
   BarChart3,
   CalendarCheck,
+  Code2,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -31,6 +32,7 @@ const NAV = [
   { to: '/app/analytics', key: 'nav.analytics', icon: BarChart3 },
   { to: '/app/assistant', key: 'nav.assistant', icon: Sparkles },
   { to: '/app/settings', key: 'nav.settings', icon: Settings },
+  { to: '/app/code', key: 'nav.code', icon: Code2 },
 ]
 
 const MOBILE_NAV = NAV.slice(0, 4)
