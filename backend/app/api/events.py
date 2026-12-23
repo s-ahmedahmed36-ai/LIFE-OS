@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, owned_or_404
 from app.database.base import get_db
-from app.models import Event, Task, User
+from app.models import Event, Notification, Task, User
 from app.schemas import EventCreate, EventOut, EventUpdate
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -32,6 +32,20 @@ def upcoming_threshold(now: datetime | None = None) -> datetime:
     if moment.tzinfo is None:
         return moment.replace(tzinfo=timezone.utc)
     return moment.astimezone(timezone.utc)
+
+
+def _retire_block_notifications(db: Session, event: Event) -> None:
+    """A block that has just been ticked should not keep telling the user it was missed."""
+    key_prefix = f"event:{event.id}:"
+    rows = db.scalars(
+        select(Notification).where(
+            Notification.user_id == event.user_id,
+            Notification.kind == "block_missed",
+            Notification.dedupe_key.like(key_prefix + "%"),
+        )
+    ).all()
+    for row in rows:
+        db.delete(row)
 
 
 @router.get("", response_model=list[EventOut])
@@ -80,6 +94,15 @@ def update_event(
     data = payload.model_dump(exclude_unset=True)
     if data.get("task_id"):
         owned_or_404(db, Task, data["task_id"], user.id, "Task")
+
+    # Ticking a block is not a column edit: it sets done_at, and it retires the
+    # "you missed this" notification if one was already raised for today.
+    done = data.pop("done", None)
+    if done is not None:
+        event.done_at = datetime.now(timezone.utc) if done else None
+        if done:
+            _retire_block_notifications(db, event)
+
     for field, value in data.items():
         setattr(event, field, value)
     if event.ends_at < event.starts_at:

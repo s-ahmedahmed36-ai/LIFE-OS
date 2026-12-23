@@ -197,6 +197,21 @@ export default function Planner() {
     }
   }
 
+  async function toggleDone() {
+    if (!editingEvent) return
+    const done = !editingEvent.done_at
+    setEventBusy(true)
+    try {
+      const updated = await api.patch<CalEvent>(`/api/events/${editingEvent.id}`, { done })
+      setEditingEvent(updated)
+      await loadEvents()
+    } catch {
+      showToast(t('common.error'), 'error')
+    } finally {
+      setEventBusy(false)
+    }
+  }
+
   async function removeEvent() {
     if (!editingEvent) return
     setEventBusy(true)
@@ -672,6 +687,27 @@ export default function Planner() {
         }
       >
         <form id="event-form" onSubmit={submitEvent} className="space-y-4">
+          {editingEvent && (
+            <button
+              type="button"
+              onClick={() => void toggleDone()}
+              disabled={eventBusy}
+              className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start text-sm font-semibold transition ${
+                editingEvent.done_at
+                  ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-300'
+                  : 'border-navy-100 text-navy-600 hover:border-navy-200 dark:border-white/10 dark:text-navy-200'
+              }`}
+            >
+              <span
+                className={`grid h-5 w-5 place-items-center rounded-full border-2 ${
+                  editingEvent.done_at ? 'border-green-500 bg-green-500 text-white' : 'border-navy-200 text-transparent dark:border-white/20'
+                }`}
+              >
+                <Check size={12} strokeWidth={3} />
+              </span>
+              {t('cal.markDone')}
+            </button>
+          )}
           <Field label={t('cal.title')}>
             <input
               required

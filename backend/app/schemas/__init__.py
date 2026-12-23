@@ -309,6 +309,7 @@ class EventCreate(BaseModel):
 
 class EventUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
+    done: bool | None = None
     starts_at: datetime | None = None
     ends_at: datetime | None = None
     all_day: bool | None = None
@@ -326,6 +327,7 @@ class EventOut(ORMModel):
     location: str | None
     notes: str | None
     task_id: uuid.UUID | None
+    done_at: datetime | None = None
     created_at: datetime
 
 

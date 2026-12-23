@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { Check } from 'lucide-react'
 
 import type { Lang } from '../lib/types'
 
@@ -215,7 +216,11 @@ export default function CalendarGrid({ anchor, mode, events, lang, onPickSlot, o
                         click.stopPropagation()
                         onPickEvent(event)
                       }}
-                      className="absolute z-10 overflow-hidden rounded-lg border-s-[3px] border-green-500 bg-green-50/90 px-1.5 py-1 text-start text-[11px] leading-tight shadow-[0_1px_2px_rgba(20,44,69,0.08)] transition hover:bg-green-100 dark:bg-green-500/15 dark:hover:bg-green-500/25"
+                      className={`absolute z-10 overflow-hidden rounded-lg border-s-[3px] px-1.5 py-1 text-start text-[11px] leading-tight shadow-[0_1px_2px_rgba(20,44,69,0.08)] transition ${
+                        event.done_at
+                          ? 'border-navy-300 bg-navy-50/80 opacity-70 hover:opacity-90 dark:bg-white/[0.06]'
+                          : 'border-green-500 bg-green-50/90 hover:bg-green-100 dark:bg-green-500/15 dark:hover:bg-green-500/25'
+                      }`}
                       style={{
                         top,
                         height,
@@ -223,8 +228,11 @@ export default function CalendarGrid({ anchor, mode, events, lang, onPickSlot, o
                         width: `calc(${width}% - 4px)`,
                       }}
                     >
-                      <span className="block truncate font-semibold text-navy-900 dark:text-white">
-                        {event.title}
+                      <span className="flex items-center gap-1">
+                        {event.done_at && <Check size={10} strokeWidth={3} className="shrink-0 text-navy-500" />}
+                        <span className={`truncate font-semibold text-navy-900 dark:text-white ${event.done_at ? 'line-through' : ''}`}>
+                          {event.title}
+                        </span>
                       </span>
                       {height > 34 && (
                         <span className="mt-0.5 block truncate text-[10px] text-navy-500 dark:text-navy-300">

@@ -119,6 +119,22 @@ export default function Dashboard() {
     }
   }
 
+  async function toggleBlock(event: Event) {
+    const done = Boolean(event.done_at)
+    setEvents((current) =>
+      current.map((item) =>
+        item.id === event.id ? { ...item, done_at: done ? null : new Date().toISOString() } : item,
+      ),
+    )
+    try {
+      await api.patch(`/api/events/${event.id}`, { done: !done })
+      await load()
+    } catch {
+      showToast(t('common.error'), 'error')
+      await load()
+    }
+  }
+
   async function addQuickTask(event: React.FormEvent) {
     event.preventDefault()
     const title = quick.trim()
@@ -189,11 +205,21 @@ export default function Dashboard() {
           <ul className="divide-y divide-navy-100 dark:divide-white/8">
             {todayEvents.map((event) => (
               <li key={event.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-navy-50 text-navy-500 dark:bg-white/5 dark:text-navy-300">
-                  <CalendarDays size={14} />
-                </span>
+                <button
+                  onClick={() => void toggleBlock(event)}
+                  className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition ${
+                    event.done_at
+                      ? 'border-green-500 bg-green-500 text-white'
+                      : 'border-navy-200 text-transparent hover:border-green-500 dark:border-white/20'
+                  }`}
+                  aria-label={t('cal.markDone')}
+                >
+                  <Check size={12} strokeWidth={3} />
+                </button>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-navy-900 dark:text-white">{event.title}</p>
+                  <p className={`truncate text-sm font-semibold text-navy-900 dark:text-white ${event.done_at ? 'line-through opacity-60' : ''}`}>
+                    {event.title}
+                  </p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-navy-400">
                     <span className="inline-flex items-center gap-1">
                       <Clock size={10} />

@@ -51,7 +51,7 @@ def sync(db: Session, user: User, now: datetime | None = None) -> list[Notificat
     local = now or _local_now(user)
     today: date = local.date()
     lang = user.language or "en"
-    now_utc = datetime.now(timezone.utc)
+    now_utc = local.astimezone(timezone.utc)
 
     known = set(db.scalars(select(Notification.dedupe_key).where(Notification.user_id == user.id)).all())
     created: list[Notification] = []
@@ -90,18 +90,19 @@ def sync(db: Session, user: User, now: datetime | None = None) -> list[Notificat
                 "/app/habits",
             )
 
-    # 2. Something that had a time today, passed, and is still open.
-    for task in tasks:
-        if not task.due_at:
-            continue
-        due = _aware(task.due_at)
-        if due >= now_utc or due.date() != today:
+    # 2. A calendar block that ended today and was never ticked.
+    # A block that was ticked - even late - raises nothing, because the row is
+    # excluded before an item is ever created.
+    todays_events = db.scalars(select(Event).where(Event.user_id == user.id)).all()
+    for event in todays_events:
+        ended = _aware(event.ends_at)
+        if ended >= now_utc or ended.date() != today or event.done_at is not None:
             continue
         add(
             "block_missed",
-            f"task:{task.id}:{today}",
-            _t(lang, f"فات معاده النهاردة: {task.title}", f"Passed without being done: {task.title}"),
-            _t(lang, "الميعاد عدّ وهو لسه مفتوح.", "Its time passed and it is still open."),
+            f"event:{event.id}:{today}",
+            _t(lang, f"بلوك فات من غير ما يتعلّم: {event.title}", f"A block passed unticked: {event.title}"),
+            _t(lang, "الوقت عدّ ومحصلش عليه علامة إنه اتعمل.", "Its time passed and it was never marked done."),
             "/app/planner",
         )
 

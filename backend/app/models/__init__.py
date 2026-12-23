@@ -262,6 +262,10 @@ class Event(Base):
     task_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("tasks.id", ondelete="SET NULL"), index=True
     )
+    # Ticked off, like a task: an appointment happens at its time either way,
+    # but a block the user actually did needs to be distinguishable from one
+    # that slipped, otherwise "you missed this" is a guess rather than a fact.
+    done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
 

@@ -206,6 +206,7 @@ export interface Event {
   location: string | null
   notes: string | null
   task_id: string | null
+  done_at: string | null
   created_at: string
 }
 

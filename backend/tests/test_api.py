@@ -426,3 +426,51 @@ def test_notifications_belong_to_one_account(auth_client, monkeypatch):
     other.post("/api/auth/register", json={"full_name": "Someone", "email": "other@example.com", "password": "passw0rd1"})
     theirs = other.get("/api/notifications").json()
     assert all(item["id"] not in [row["id"] for row in mine["items"]] for item in theirs["items"])
+
+
+def test_a_passed_block_is_reported_until_it_is_ticked(auth_client, monkeypatch):
+    """A calendar block that ended today without a tick raises an item, and
+    ticking it retires that item instead of leaving a stale nudge."""
+    from datetime import datetime, timedelta, timezone
+    from zoneinfo import ZoneInfo
+
+    from app.services import notifications as notif
+
+    evening = datetime(2026, 12, 23, 20, 0, tzinfo=ZoneInfo("Africa/Cairo"))
+    end = (evening - timedelta(hours=1)).astimezone(timezone.utc)
+    start = end - timedelta(hours=1)
+    event = auth_client.post(
+        "/api/events",
+        json={"title": "بلوك مذاكرة", "starts_at": start.isoformat(), "ends_at": end.isoformat()},
+    ).json()
+
+    monkeypatch.setattr(notif, "_local_now", lambda user: evening)
+    titles = [item["title"] for item in auth_client.get("/api/notifications").json()["items"]]
+    assert any("بلوك مذاكرة" in title for title in titles)
+
+    assert auth_client.patch(f"/api/events/{event['id']}", json={"done": True}).status_code == 200
+    after = auth_client.get("/api/notifications").json()["items"]
+    assert all("بلوك مذاكرة" not in item["title"] for item in after)
+
+
+def test_a_block_ticked_late_raises_nothing_after_the_fact(auth_client, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from zoneinfo import ZoneInfo
+
+    from app.services import notifications as notif
+
+    evening = datetime(2026, 12, 23, 21, 0, tzinfo=ZoneInfo("Africa/Cairo"))
+    end = (evening - timedelta(hours=2)).astimezone(timezone.utc)
+    start = end - timedelta(hours=1)
+    event = auth_client.post(
+        "/api/events",
+        json={"title": "بلوك اتعلّم متأخر", "starts_at": start.isoformat(), "ends_at": end.isoformat()},
+    ).json()
+    assert event["done_at"] is None
+
+    ticked = auth_client.patch(f"/api/events/{event['id']}", json={"done": True}).json()
+    assert ticked["done_at"] is not None
+
+    monkeypatch.setattr(notif, "_local_now", lambda user: evening)
+    titles = [item["title"] for item in auth_client.get("/api/notifications").json()["items"]]
+    assert all("بلوك اتعلّم متأخر" not in title for title in titles)
