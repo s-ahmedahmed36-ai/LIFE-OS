@@ -470,7 +470,7 @@ export default function CodeGuide() {
 
         {/* Index */}
         <aside className="hidden lg:block">
-          <div className="sticky top-6 space-y-3">
+          <div className="sticky top-20 space-y-3">
             <div className="card p-4">
               <p className="mb-2.5"><Label>الطبقات</Label></p>
               <nav className="space-y-0.5">
