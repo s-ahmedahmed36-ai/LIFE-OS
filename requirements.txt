@@ -19,3 +19,6 @@ pydantic-settings==2.15.0
 
 
 # Tests
+
+# The assistant's optional model call (lazy import in app/ai/provider.py)
+httpx==0.29.0

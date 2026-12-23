@@ -28,8 +28,6 @@ from __future__ import annotations
 import json
 import logging
 
-import httpx
-
 from app.ai.assistant import answer as template_answer
 from app.config import settings
 
@@ -58,6 +56,10 @@ def _language_name(lang: str | None) -> str:
 
 def _gemini_reply(question: str, snapshot: dict, lang: str | None) -> dict:
     """One call to Gemini. Raises on any problem; the caller falls back."""
+    # Imported here, not at module level: a missing optional dependency must
+    # never stop the application from starting.
+    import httpx
+
     key = settings.gemini_api_key.strip()
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION.format(language=_language_name(lang))}]},
