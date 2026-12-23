@@ -21,6 +21,7 @@ export interface CalEvent {
   ends_at: string
   all_day: boolean
   location: string | null
+  done_at?: string | null
 }
 
 interface Props {
