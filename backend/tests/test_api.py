@@ -274,3 +274,52 @@ def test_admin_delete_is_off_until_a_token_is_set(client, monkeypatch):
     assert removed.json()["removed"]["tasks"] == 1
     assert client.get("/api/auth/me").status_code == 401
     assert client.delete("/api/admin/users", params={"email": "clean@example.com"}, headers={"X-Admin-Token": "test-admin-token"}).status_code == 404
+
+
+def test_upcoming_compares_against_an_aware_utc_now():
+    """The dashboard's "upcoming" query must never compare aware event times
+    with a naive datetime: that silently shifts the window by the server's
+    offset, which is how a panel ends up empty while the calendar is full."""
+    from datetime import datetime, timedelta, timezone
+
+    from app.api.events import upcoming_threshold
+
+    moment = upcoming_threshold()
+    assert moment.tzinfo is not None
+    assert moment.utcoffset() == timedelta(0)
+
+    # A naive datetime handed in is read as UTC rather than dropped.
+    assert upcoming_threshold(datetime(2030, 1, 1, 12, 0)).utcoffset() == timedelta(0)
+    # A Cairo wall-clock time is converted, not relabelled.
+    cairo = datetime(2030, 1, 1, 12, 0, tzinfo=timezone(timedelta(hours=2)))
+    assert upcoming_threshold(cairo) == datetime(2030, 1, 1, 10, 0, tzinfo=timezone.utc)
+
+
+def test_upcoming_returns_future_events_only(auth_client):
+    """The exact shape the browser sends: aware ISO times, Cairo evening."""
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    later = now + timedelta(hours=3)
+    earlier = now - timedelta(hours=3)
+
+    def make(title, start, end):
+        res = auth_client.post(
+            "/api/events",
+            json={"title": title, "starts_at": start.isoformat(), "ends_at": end.isoformat()},
+        )
+        assert res.status_code == 201
+        return res.json()["id"]
+
+    upcoming_id = make("Cairo evening", later, later + timedelta(hours=1))
+    past_id = make("Yesterday", earlier, earlier + timedelta(hours=1))
+
+    listed = auth_client.get("/api/events?upcoming=5").json()
+    ids = [event["id"] for event in listed]
+    assert upcoming_id in ids
+    assert past_id not in ids
+
+    # An appointment that started an hour ago but has not ended yet is still upcoming.
+    running_start = now - timedelta(minutes=30)
+    running_id = make("In progress", running_start, now + timedelta(minutes=30))
+    assert running_id in [event["id"] for event in auth_client.get("/api/events?upcoming=5").json()]

@@ -24,6 +24,7 @@ export default function Dashboard() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [events, setEvents] = useState<Event[]>([])
   const [brief, setBrief] = useState('')
+  const [eventsError, setEventsError] = useState(false)
   const [loading, setLoading] = useState(true)
   const [quick, setQuick] = useState('')
   const [seeding, setSeeding] = useState(false)
@@ -40,9 +41,21 @@ export default function Dashboard() {
     setLoading(false)
   }, [])
 
-  useEffect(() => {
-    void api.get<Event[]>('/api/events?upcoming=4').then(setEvents).catch(() => undefined)
+  const loadEvents = useCallback(async () => {
+    // A failed request is not the same thing as an empty calendar. Swallowing
+    // the error here used to leave "nothing booked" on screen for an account
+    // that had appointments, which is exactly what happened on the live site.
+    try {
+      setEvents(await api.get<Event[]>('/api/events?upcoming=4'))
+      setEventsError(false)
+    } catch {
+      setEventsError(true)
+    }
   }, [])
+
+  useEffect(() => {
+    void loadEvents()
+  }, [loadEvents])
 
   useEffect(() => {
     void load().catch(() => setLoading(false))
@@ -346,7 +359,17 @@ export default function Dashboard() {
                 </Link>
               }
             />
-            {events.length === 0 ? (
+            {eventsError ? (
+              <div className="rounded-xl border border-rose-100 bg-rose-50/60 px-3 py-3 text-xs text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300">
+                <p>{t('dash.upcomingError')}</p>
+                <button
+                  onClick={() => void loadEvents()}
+                  className="mt-2 font-semibold underline underline-offset-2"
+                >
+                  {t('common.retry')}
+                </button>
+              </div>
+            ) : events.length === 0 ? (
               <EmptyState title={t('dash.upcomingEmpty')} />
             ) : (
               <ul className="space-y-2.5">

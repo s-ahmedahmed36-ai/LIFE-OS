@@ -5,7 +5,7 @@ through `owned_or_404`, and every list query filters on `user_id`, so one
 account can never read or change another account's calendar.
 """
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy import select
@@ -17,6 +17,21 @@ from app.models import Event, Task, User
 from app.schemas import EventCreate, EventOut, EventUpdate
 
 router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+def upcoming_threshold(now: datetime | None = None) -> datetime:
+    """The cut-off for "upcoming": always a timezone-aware UTC moment.
+
+    Event times are stored timezone-aware. Comparing them against a naive
+    datetime makes Postgres read that value in the server's own zone, which
+    shifts the window by the server's offset and can hide an appointment that
+    is about to start. One helper, always aware, removes the ambiguity and
+    gives the tests something exact to check.
+    """
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        return moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(timezone.utc)
 
 
 @router.get("", response_model=list[EventOut])
@@ -34,7 +49,7 @@ def list_events(
     """
     stmt = select(Event).where(Event.user_id == user.id)
     if upcoming is not None:
-        stmt = stmt.where(Event.ends_at >= datetime.now(tz=from_date.tzinfo if from_date else None))
+        stmt = stmt.where(Event.ends_at >= upcoming_threshold())
     else:
         if from_date:
             stmt = stmt.where(Event.ends_at >= from_date)

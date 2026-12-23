@@ -166,6 +166,7 @@ export const messages = {
     'dash.upcoming': 'Upcoming appointments',
     'dash.upcomingSub': 'The next few on your calendar',
     'dash.upcomingEmpty': 'Nothing booked.',
+    'dash.upcomingError': 'Could not load your appointments.',
 
     'planner.empty': 'No tasks here yet.',
     'planner.emptySub': 'Add the first one and it will show up on your dashboard.',
@@ -485,7 +486,8 @@ export const messages = {
     'cal.hint': 'دوس على أي وقت تضيف موعد، ودوس على الموعد تعدّله.',
     'dash.upcoming': 'المواعيد الجاية',
     'dash.upcomingSub': 'أقرب المواعيد على تقويمك',
-    'dash.upcomingEmpty': 'مفيش مواعيد محجوزة.',
+    'dash.upcomingEmpty': 'مفيش مواعيد جاية.',
+    'dash.upcomingError': 'تعذر تحميل المواعيد.',
 
     'planner.empty': 'مفيش مهام هنا.',
     'planner.emptySub': 'ضيف أول مهمة وهتظهر في الرئيسية.',
