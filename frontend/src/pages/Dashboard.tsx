@@ -312,10 +312,16 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="text-end">
-              <p className="text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">
-                {fmtNumber(Math.max(daysAway(next.at), 0), lang)}
-              </p>
-              <p className="text-[11px] font-semibold text-navy-400">{whenText(next.at)}</p>
+              {daysAway(next.at) > 0 ? (
+                <>
+                  <p className="text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">
+                    {fmtNumber(daysAway(next.at), lang)}
+                  </p>
+                  <p className="text-[11px] font-semibold text-navy-400">{t('home.daysLeft')}</p>
+                </>
+              ) : (
+                <p className="text-sm font-semibold text-navy-900 dark:text-white">{whenText(next.at)}</p>
+              )}
             </div>
           </div>
         )}
