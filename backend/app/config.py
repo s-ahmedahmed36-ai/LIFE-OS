@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     # 403 and nothing can be removed that way.
     admin_token: str = ""
 
+    # The assistant's model. Empty means "answer from the template engine",
+    # which is grounded in the same snapshot and needs no network. The key is
+    # read on the server only and is never sent to the browser.
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+
     # Origins allowed to call the API with credentials (the Vite dev server).
     # In production the frontend is served by this same app, so CORS is unused.
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"

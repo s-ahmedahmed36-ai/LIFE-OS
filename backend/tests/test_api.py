@@ -168,12 +168,18 @@ def _register(client, email="ahmed@example.com"):
 def test_events_crud_and_are_private(client):
     """An appointment can be created, edited, listed and deleted - by its owner only."""
     _register(client)
+    # Times are relative to now, not pinned to a date: a fixed date turns this
+    # test red the moment the clock walks past it.
+    from datetime import datetime, timedelta, timezone
+
+    start = (datetime.now(timezone.utc) + timedelta(hours=5)).replace(microsecond=0)
+    end = start + timedelta(hours=1)
     created = client.post(
         "/api/events",
         json={
             "title": "Dentist",
-            "starts_at": "2026-12-23T09:00:00+02:00",
-            "ends_at": "2026-12-23T10:00:00+02:00",
+            "starts_at": start.isoformat(),
+            "ends_at": end.isoformat(),
             "location": "Mohandessin",
         },
     )
@@ -183,7 +189,10 @@ def test_events_crud_and_are_private(client):
     assert event["all_day"] is False
 
     # the week window used by the calendar grid returns it
-    listed = client.get("/api/events?from=2026-12-22T00:00:00%2B02:00&to=2026-12-29T00:00:00%2B02:00")
+    window_from = (start - timedelta(days=2)).isoformat()
+    window_to = (start + timedelta(days=5)).isoformat()
+    # params= encodes the "+" in an ISO offset; a raw query string turns it into a space.
+    listed = client.get("/api/events", params={"from": window_from, "to": window_to})
     assert listed.status_code == 200
     assert [item["id"] for item in listed.json()] == [event["id"]]
 
@@ -323,3 +332,46 @@ def test_upcoming_returns_future_events_only(auth_client):
     running_start = now - timedelta(minutes=30)
     running_id = make("In progress", running_start, now + timedelta(minutes=30))
     assert running_id in [event["id"] for event in auth_client.get("/api/events?upcoming=5").json()]
+
+
+def test_assistant_answers_from_the_template_without_a_key(auth_client, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    res = auth_client.post("/api/ai/chat", json={"message": "how much did I spend this month?"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["reply"].strip()
+    assert body["conversation_id"]
+
+
+def test_assistant_falls_back_when_the_model_call_fails(auth_client, monkeypatch):
+    """A dead key, a quota error or no network must never reach the user as an
+    error page: the grounded template answer takes over."""
+    from app.ai import provider
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key-that-will-not-be-used")
+
+    def boom(question, snapshot, lang):
+        raise RuntimeError("model unavailable")
+
+    monkeypatch.setattr(provider, "_gemini_reply", boom)
+    res = auth_client.post("/api/ai/chat", json={"message": "how much did I spend this month?"})
+    assert res.status_code == 200
+    assert res.json()["reply"].strip()
+
+
+def test_assistant_uses_the_model_when_it_answers(auth_client, monkeypatch):
+    from app.ai import provider
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    monkeypatch.setattr(
+        provider,
+        "_gemini_reply",
+        lambda question, snapshot, lang: {"reply": "You spent 1,234 EGP.", "used": [], "suggestions": [], "intent": "model"},
+    )
+    res = auth_client.post("/api/ai/chat", json={"message": "how much did I spend this month?"})
+    assert res.status_code == 200
+    assert res.json()["reply"] == "You spent 1,234 EGP."

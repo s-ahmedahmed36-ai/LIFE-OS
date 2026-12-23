@@ -10,6 +10,15 @@ Arabic and English, right to left and left to right, light and dark, phone and d
 
 A signed-in user can close their own account and delete its data, with their password, at `DELETE /api/auth/me`. For cleaning up a test or demo account without a SQL console there is `DELETE /api/admin/users?email=...`, which needs `ADMIN_TOKEN` set in the environment and sent as the `X-Admin-Token` header. With no token set, the admin routes answer 403.
 
+## The assistant
+
+The assistant answers from the numbers the app already computed, never from thin air. Two paths produce that answer, and they live in one function, `generate_reply(question, snapshot, lang)` in `backend/app/ai/provider.py`:
+
+- **With `GEMINI_API_KEY` set** (server environment only), the question and the grounded snapshot go to Gemini, which is instructed to use nothing but those numbers. If the call fails for any reason, including a bad key or a quota error, the template answers instead.
+- **With no key**, the template engine in `backend/app/ai/assistant.py` matches the question to an intent and writes the reply from the same snapshot.
+
+The user never sees an error page because of the model, and the key never reaches the browser.
+
 ## Database and migrations
 
 The schema is owned by Alembic, not by `create_all`. Every table in the app comes
