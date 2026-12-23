@@ -375,3 +375,54 @@ def test_assistant_uses_the_model_when_it_answers(auth_client, monkeypatch):
     res = auth_client.post("/api/ai/chat", json={"message": "how much did I spend this month?"})
     assert res.status_code == 200
     assert res.json()["reply"] == "You spent 1,234 EGP."
+
+
+def test_notifications_are_generated_once_and_can_be_read(auth_client, monkeypatch):
+    """The feed comes from the account's own data, never duplicates, and can be
+    marked read - it is stored, so it survives a reload."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from app.services import notifications as notif
+
+    auth_client.post("/api/habits", json={"name": "مشي ٣٠ دقيقة", "frequency": "daily", "target_per_week": 7})
+
+    # 20:00 in the user's own zone: the evening, when "not marked" means missed.
+    monkeypatch.setattr(notif, "_local_now", lambda user: datetime(2026, 12, 23, 20, 0, tzinfo=ZoneInfo("Africa/Cairo")))
+
+    first = auth_client.get("/api/notifications").json()
+    assert "habit_missed" in [item["kind"] for item in first["items"]]
+    assert first["unread"] == len(first["items"])
+
+    # Reading again creates nothing new: one row per fact per day.
+    second = auth_client.get("/api/notifications").json()
+    assert len(second["items"]) == len(first["items"])
+
+    item = second["items"][0]
+    assert item["link"].startswith("/app")
+    read = auth_client.post(f"/api/notifications/{item['id']}/read")
+    assert read.status_code == 200 and read.json()["read_at"]
+
+    assert auth_client.get("/api/notifications").json()["unread"] == len(second["items"]) - 1
+    assert auth_client.post("/api/notifications/read-all").status_code == 204
+    assert auth_client.get("/api/notifications").json()["unread"] == 0
+
+
+def test_notifications_belong_to_one_account(auth_client, monkeypatch):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from app.services import notifications as notif
+
+    auth_client.post("/api/habits", json={"name": "نوم قبل ١٢:٣٠"})
+    monkeypatch.setattr(notif, "_local_now", lambda user: datetime(2026, 12, 23, 20, 0, tzinfo=ZoneInfo("Africa/Cairo")))
+    mine = auth_client.get("/api/notifications").json()
+    assert mine["items"]
+
+    other = TestClient(app)
+    other.post("/api/auth/register", json={"full_name": "Someone", "email": "other@example.com", "password": "passw0rd1"})
+    theirs = other.get("/api/notifications").json()
+    assert all(item["id"] not in [row["id"] for row in mine["items"]] for item in theirs["items"])

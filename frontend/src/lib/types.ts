@@ -208,3 +208,13 @@ export interface Event {
   task_id: string | null
   created_at: string
 }
+
+export interface NotificationItem {
+  id: string
+  kind: 'block_missed' | 'habit_missed' | 'deadline_soon' | 'weekly_review'
+  title: string
+  body: string | null
+  link: string
+  created_at: string
+  read_at: string | null
+}

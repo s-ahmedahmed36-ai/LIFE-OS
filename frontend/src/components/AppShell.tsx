@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CommandPalette from './CommandPalette'
+import NotificationBell from './NotificationBell'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -186,6 +187,7 @@ export default function AppShell() {
                 {t('demo.badge')}
               </span>
             )}
+            <NotificationBell />
             <LangToggle />
             <ThemeToggle />
             <span className="grid h-8 w-8 place-items-center rounded-full border border-navy-900/10 text-[10px] font-semibold text-navy-700 dark:border-white/15 dark:text-white">

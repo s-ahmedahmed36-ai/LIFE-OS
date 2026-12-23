@@ -334,3 +334,18 @@ class DeleteAccountRequest(BaseModel):
     cannot wipe someone's data."""
 
     password: str = Field(min_length=1, max_length=200)
+
+
+class NotificationOut(ORMModel):
+    id: uuid.UUID
+    kind: str
+    title: str
+    body: str | None
+    link: str
+    created_at: datetime
+    read_at: datetime | None
+
+
+class NotificationFeed(BaseModel):
+    items: list[NotificationOut]
+    unread: int
